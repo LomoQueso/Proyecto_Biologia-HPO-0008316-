@@ -96,18 +96,18 @@ V(g)$label.font  <- 2
 
 pdf("results/Network_Mitochondrial_Compartment.pdf", width = 11, height = 10)
 set.seed(123)
-layout_fr <- layout_with_fr(g)
+layout_kk <- layout_with_kk(g)
 
 plot(
   g,
-  layout           = layout_fr,
+  layout           = layout_kk,
   vertex.label.cex = 0.75,
   edge.color       = "gray80",
   main             = "Red de Interacción por Compartimento Celular y Origen Genómico (HP:0008316)"
 )
 
 legend(
-  "topleft",
+  "topright",
   legend = c(
     paste0("Mitocondria - ADN mitocondrial (n = ", n_mt_dna, ")"),
     paste0("Mitocondria - ADN nuclear (n = ", n_nuc_dna, ")"),
