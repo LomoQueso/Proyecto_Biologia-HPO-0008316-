@@ -132,6 +132,14 @@
 	
 	\section{Material y métodos}
 	
+	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	
+	\subsection{Obtención de la red de interacción con string}
+	
+	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	
+	\subsection{Compartimento celular}
+	
 	\subsection{Detección de comunidades mediante \textit{clustering} de Louvain}
 	
 	Con el objetivo de analizar la organización modular del interactoma y detectar agrupaciones de proteínas que presenten una mayor densidad de interacciones internas que con el resto de la red, estructuras topológicas que habitualmente reflejan complejos macromoleculares o rutas bioquímicas acopladas, se ejecutó un análisis de detección de comunidades mediante el \textit{script} \texttt{clustering.R}. Como entrada se empleó la tabla de interacciones previamente filtrada (\texttt{results/data/string\_network.txt}), a partir de la cual se reconstruyó el grafo no dirigido \texttt{g} (compuesto por 39 nodos conectados y 516 aristas, excluyendo los genes sin interacciones en STRING) mediante la función \texttt{graph\_from\_data\_frame(..., directed = FALSE)} del paquete \texttt{igraph}.
@@ -157,6 +165,14 @@
 	\end{enumerate}
 	
 	\section{Resultados}	
+	
+	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	
+	\subsection{Obtención de la red de interacción con string}
+	
+	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	
+	\subsection{Compartimento celular}
 	
 	\subsection{Estructura comunitaria de la red de interacción}
 	
@@ -377,8 +393,43 @@
 	\vspace{1em}
 	Visualmente (Figura~\ref{fig:go_refined_all}), la comparación entre los paneles superiores (\textbf{A} y \textbf{B}) muestra cómo el ordenamiento por \textit{GeneRatio} prioriza los términos bioenergéticos de mayor cobertura génica (\textit{oxidative phosphorylation}, $29/40$), mientras que el ordenamiento por significación estadística ($p_{\text{adj}}$) sitúa en las primeras posiciones a \textit{aerobic electron transport chain} ($27/40$) y \textit{proton motive force-driven mitochondrial ATP synthesis} ($25/40$). En los paneles inferiores (\textbf{C} y \textbf{D}) se observa la distribución de tamaños muestrales y significación en ambas ontologías complementarias, destacando los dos grandes grupos de términos con $\text{GeneRatio} > 0,60$ en GO-MF ($24$--$25/39$ genes) y $\text{GeneRatio} \ge 0,70$ en GO-CC ($28$--$37/40$ genes).
 	
-	\clearpage
+	\vspace{1em}
+	
 	\section{Discusión}
+	
+	% [Nota para el equipo: insertar aquí el párrafo inicial sobre la extracción HPO, construcción del interactoma en STRING y análisis de centralidad/hubs antes de pasar a la estructura modular.]
+	
+	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	
+	\subsection{Obtención de la red de interacción con string}
+	
+	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	
+	\subsection{Compartimento celular}
+	
+	\vspace{1em}
+	
+	\subsection{Segregación genómica y organización modular de la cadena respiratoria}
+	
+	El particionamiento mediante el algoritmo de Louvain reveló que el interactoma asociado al fenotipo \texttt{HP:0008316} (\textit{Abnormal mitochondria in muscle tissue}) no constituye un bloque homogéneo, sino que se articula en dos comunidades estructurales altamente cohesivas que reflejan la dualidad genómica característica del sistema OXPHOS humano. Por un lado, el Clúster 1 ($n = 18$) está integrado exclusivamente por genes de herencia nuclear (ADNn), entre los que destacan factores de ensamblaje y chaperonas mitocondriales (\texttt{NDUFAF1}--\texttt{NDUFAF5}, \texttt{NDUFAF8}, \texttt{FOXRED1}, \texttt{TIMMDC1}, \texttt{TMEM126B}, \texttt{NUBPL}) junto con subunidades estructurales nucleares del Complejo I. Por otro lado, el Clúster 2 ($n = 21$) agrupa la totalidad de los genes codificados por el ADN mitocondrial presentes en la red ($10$ genes: \texttt{MT-ND1}--\texttt{MT-ND6}, \texttt{MT-CO1}--\texttt{MT-CO3} y \texttt{MT-ATP6}) junto con $11$ subunidades nucleares del núcleo catalítico (\texttt{NDUFV1}, \texttt{NDUFV2}, \texttt{NDUFS4}, \texttt{NDUFS6}, \texttt{SDHA}, entre otras).
+	
+	Desde un punto de vista fisiopatológico, esta segregación topológica sugiere que las alteraciones ultraestructurales observadas en la biopsia de músculo esquelético, como la proliferación mitocondrial compensatoria, las fibras rojo-rasgadas (\textit{ragged-red fibers}) o la desorganización de las crestas mitocondriales, emergen por dos vías moleculares complementarias: defectos en la maquinaria nuclear encargada de la biogénesis y estabilización de los complejos respiratorios (Clúster 1), o mutaciones directas en el núcleo catalítico mitocondrial responsable de la transferencia electrónica y el bombeo de protones (Clúster 2). La elevada densidad de enlaces inter-clúster observada en el grafo confirma que ambos módulos operan de forma estrechamente acoplada, de modo que la pérdida de función en los factores de ensamblaje nucleares compromete la estabilidad física de las subunidades catalíticas mitocondriales.
+	
+	\subsection{Control del sesgo de verificación mediante el universo HPO}
+	
+	Desde una perspectiva metodológica, el contraste entre el fondo genómico completo ($N = 18\,196$) y el universo restringido a genes con anotación fenotípica en la HPO ($N = 5\,124$) constituye un paso crítico para garantizar la especificidad biológica de los resultados. Cuando se emplea todo el genoma como referencia, los análisis ORA sobre listas de genes asociados a enfermedades monogénicas suelen inflar la significación de rutas genéricas por un efecto de sesgo de verificación (\textit{ascertainment bias}), dado que los genes patológicos están mucho mejor caracterizados funcionalmente que el resto del proteoma.
+	
+	La reducción del $56,5\,\%$ en el número de términos GO-BP significativos al aplicar el universo HPO (pasando de $124$ a $54$ procesos) demuestra que este filtrado depura eficazmente las categorías periféricas o redundantes, conservando únicamente aquellas rutas que distinguen específicamente al fenotipo \texttt{HP:0008316} frente a cualquier otra patología humana. El hecho de que los procesos centrales de fosforilación oxidativa y ensamblaje del Complejo I mantengan valores ajustados inferiores a $10^{-42}$ bajo este universo estricto valida que el colapso bioenergético constituye la firma molecular genuina de las anomalías mitocondriales musculares, y no un artefacto derivado del sesgo de anotación clínica.
+	
+	\subsection{Especialización funcional de las comunidades y convergencia multiontología}
+	
+	El análisis de sobrerrepresentación intra-red utilizando los $39$ nodos del interactoma como fondo estadístico permitió resolver la división funcional del trabajo entre ambas comunidades. Mientras que el Clúster 1 concentra los procesos de ensamblaje macromolecular del Complejo I (\texttt{GO:0032981}) y la inserción de proteínas en la membrana mitocondrial (\texttt{GO:0051204}), el Clúster 2 se especializa en las reacciones bioenergéticas terminales de síntesis de ATP acoplada al transporte de electrones (\texttt{GO:0042776}, \texttt{GO:0019646}). Esta complementariedad funcional explica por qué defectos genéticos en cualquiera de los dos módulos desembocan en un mismo fenotipo clínico de intolerancia al ejercicio, debilidad muscular proximal y acidosis láctica, dado que el músculo esquelético posee una demanda energética extraordinariamente elevada y depende de forma crítica de la integridad de la fosforilación oxidativa.
+	
+	Asimismo, la integración multiontología tras la poda de similitud semántica (\texttt{cutoff = 0,7}) establece una coherencia directa entre el proceso biológico (GO-BP), el mecanismo bioquímico (GO-MF) y la localización subcelular (GO-CC). En concreto, el enriquecimiento en actividades de NADH deshidrogenasa, transferencia electrónica y unión a clústeres hierro-azufre (\texttt{GO:0008137}, \texttt{GO:0051536}) se circunscribe casi en su totalidad a los complejos oxidorreductasas anclados en la membrana mitocondrial interna (\texttt{GO:0005743}, $37/40$ genes). Esta localización explica el impacto morfológico directo sobre la arquitectura de las crestas mitocondriales: al actuar los supercomplejos de la cadena respiratoria y la ATP sintasa como determinantes estructurales de la curvatura de la membrana interna, la deficiencia de cualquiera de sus subunidades induce las deformaciones ultraestructurales que definen el término \texttt{HP:0008316}.
+	
+	\subsection{Limitaciones del estudio}
+	
+	Finalmente, deben considerarse ciertas limitaciones inherentes a la aproximación bioinformática empleada. En primer lugar, las bases de datos de interacción proteína-proteína como STRING presentan un sesgo histórico hacia complejos multiproteicos extensamente estudiados como el Complejo I mitocondrial, lo que puede subrepresentar proteínas periféricas implicadas en la dinámica mitocondrial (fisión, fusión o mitofagia) cuya asociación con el fenotipo muscular esté menos documentada. En segundo lugar, el interactoma reconstruido constituye una representación estática e independiente del contexto tisular; aunque los genes analizados se seleccionaron por su expresión fenotípica en tejido muscular, el grafo no incorpora niveles de expresión diferencial específicos de fibras musculares oxidativas frente a glucolíticas ni variaciones postraduccionales. Futuros estudios que integren datos transcriptómicos de tejido muscular humano (como GTEx) sobre esta red modular permitirían ponderar las interacciones según su abundancia fisiológica real en el miocito.
 	
 	
 	\section*{Referencias}
