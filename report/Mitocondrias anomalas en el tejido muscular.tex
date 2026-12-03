@@ -91,9 +91,44 @@
 	
 	\section{Introducción}
 	
+	El fenotipo escogido (HP:0008316) constituye un conjunto de genes que tienen cierta relación con la manifestación de miopatías mitocondriales. Estas son enfermedades genéticas que resultan en una producción deficiente de adenosín trifosfato (ATP) (DiMauro \& Schon, 2003; Gorman et al., 2016). En la ontología Human Phenotype Ontology (HPO), estas alteraciones morfológicas y estructurales se agrupan bajo el término Abnormal mitochondria in muscle tissue, vinculado a múltiples genes implicados en la homeostasis energética muscular (Köhler et al., 2021).
+	
+	\vspace{3mm}
+	
+	Desde el punto de vista genético, la biogénesis y el mantenimiento funcional de la cadena respiratoria mitocondrial dependen de la coordinación precisa entre dos genomas distintos: el ADN mitocondrial (ADNmt), que codifica subunidades catalíticas esenciales de los complejos respiratorios y ARN de transferencia propios, y el ADN nuclear (ADNn), responsable de la mayor parte de las subunidades estructurales y de los factores de ensamblaje necesarios para su correcto plegamiento (Anderson et al., 1981; Gustafsson et al., 2016). Debido a que la arquitectura sarcomérica y el metabolismo energético del músculo esquelético están estrechamente acoplados, la posibilidad de que aparezcan variantes de proteínas contráctiles extramitocondriales pueden desencadenar alteraciones mitocondriales secundarias en la fibra muscular (Schaefer et al., 2004). 
+	
+	\vspace{3mm}
+	
+	En este contexto, el enfoque de la Biología de Sistemas y la medicina de redes proporciona un marco cuantitativo para analizar cómo cooperan las proteínas asociadas a un mismo fenotipo mediante redes de interacción proteína-proteína (PPI), permitiendo evaluar su densidad de conexión, la presencia de comunidades funcionales y su comportamiento frente a modelos de redes aleatorias (Barabási et al., 2011; Menche et al., 2015). Sin embargo, aún es necesario delimitar de forma integrada cómo se organizan topológica y funcionalmente los genes asociados específicamente a HP:0008316, qué procesos dominan sus subcomunidades y cómo se distribuyen dentro de la red según su compartimento subcelular y origen genómico.
+	
+	\vspace{3mm}
+	
+	Con el fin de abordar esta cuestión, el objetivo de este proyecto es caracterizar la red de interacciones proteína-proteína asociada al fenotipo Abnormal mitochondria in muscle tissue (HP:0008316), analizar su estructura comunitaria y su grado de modularidad frente a redes aleatorias equivalentes, e identificar las rutas biológicas y los compartimentos celulares enriquecidos atendiendo al origen nuclear o mitocondrial de sus genes. 
+	
 	
 	\section{Objetivos}
 	
+	EL objetivo principal es caracterizar la arquitectura topológica, la estructura comunitaria, la distribución genómica y las funciones biológicas predominantes de la red de interacciones proteína-proteína (PPI) asociada al fenotipo Abnormal mitochondria in muscle tissue (HP:0008316). 
+	
+	\vspace{3mm}
+	
+	Para completar este hecho clave, se pretende alcanzar una serie de hitos tales como:
+	\begin{itemize}
+		\item Construir la red PPI de los genes asociados a HP:0008316 y analizar sus parámetros topológicos globales para identificar las características propias de la red.
+		
+		\vspace{3mm}
+		
+		\item Contrastar la modularidad de la red frente a redes aleatorias equivalentes para comprobar que la naturalidad de la red no es fruto del azar.
+		
+		\vspace{3mm}
+		
+		\item Identificar subcomunidades funcionales mediante el algoritmo de Louvain y determinar los procesos biológicos (GO-BP), funciones moleculares (GO-MF) y componentes celulares (GO-CC) significativamente enriquecidos tanto a nivel global como modular.
+		
+		\vspace{3mm}
+		 
+		\item Evaluar la localización subcelular de los nodos de la red mediante una separación de los genes, utilizando como referente el identificador “mitochondrion” perteneciente a la rama de componentes celulares del Gene Ontology Consortium (GO:0005739) y distinguir la contribución estructural de los genes codificados en el ADN mitocondrial frente al ADN nuclear. 
+		
+	\end{itemize}
 	
 	\section{Material y métodos}
 	
