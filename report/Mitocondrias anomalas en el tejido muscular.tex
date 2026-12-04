@@ -132,56 +132,117 @@
 	
 	\section{Material y métodos}
 	
-	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	\subsection{\textbf{Preparación del entorno de ejecución y obtención de genes hpo}}
 	
-	\subsection{Obtención de la red de interacción con string}
+	\subsection{\textbf{Obtención de la red de interacción con string}}
 	
-	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	\subsection{\textbf{Transformar la red STRINGdb para su lectura en R y posterior visualización}}
 	
-	\subsection{Compartimento celular}
+	La construcción, el análisis topológico y la representación gráfica de la red de interacción proteica se llevaron a cabo en R mediante el paquete \texttt{igraph}. Como archivos de entrada se emplearon \texttt{results/data/string\_network.txt} (interacciones obtenidas de STRING) y \texttt{results/data/string\_ids.txt} (identificadores mapeados), verificando previamente su existencia antes de leerlos como tablas.
 	
-	\subsection{Detección de comunidades mediante \textit{clustering} de Louvain}
+	\vspace{3mm}
+	
+	A partir de \texttt{string\_network.txt}, se construyó un grafo no dirigido mediante \texttt{graph\_from\_data\_frame(..., directed = FALSE)} y se identificaron los genes presentes en \texttt{string\_ids.txt} sin interacciones en la red mediante \texttt{setdiff()}. Sobre este grafo se calcularon las siguientes propiedades estructurales:
+	
+	\vspace{3mm}
+	
+	\begin{itemize}
+		\item \textbf{Tamaño y conectividad:} número de nodos (\texttt{gorder()}), número de aristas (\texttt{gsize()}), grado medio (\texttt{mean(degree())}), densidad (\texttt{edge\_density()}) y dispersión ($1 - \text{densidad}$).
+		
+		\vspace{3mm}
+		
+		\item \textbf{Centralidad y distancias:} centralidad de cercanía (\texttt{closeness()}), longitud media de camino (\texttt{mean\_distance()}) y diámetro (\texttt{diameter()}).
+		
+		\vspace{3mm}
+		
+		\item \textbf{Estructura comunitaria y asortatividad:} modularidad ($Q$) mediante detección de comunidades de Louvain (\texttt{modularity(cluster\_louvain())}) y grado de asortatividad por grado (\texttt{assortativity\_degree()}).
+	\end{itemize}
+	
+	\vspace{3mm}
+	
+	Para evaluar si la modularidad observada difería de lo esperado por azar, se fijó una semilla aleatoria (\texttt{set.seed(42)}) y se generaron \texttt{100} redes aleatorias no dirigidas (\texttt{n\_sim <- 100}) mediante \texttt{sample\_gnm()} con el mismo número de nodos y aristas que el grafo original. En cada simulación se calculó la modularidad con \texttt{cluster\_louvain()}, obteniendo la media, la desviación estándar (\texttt{SD}) y un \textit{p}-valor empírico definido como la proporción de redes aleatorias con modularidad igual o superior a la observada (\texttt{mean(q\_random >= modularidad)}), exportando el histograma comparativo en \texttt{results/Net\_modularity.pdf}.
+	
+	\vspace{3mm}
+	
+	Finalmente, se generaron tres representaciones visuales del grafo en formato PDF mediante la función \texttt{plot()} de \texttt{igraph} para inspeccionar su arquitectura:
+	
+	\vspace{3mm}
+	
+	\begin{enumerate}
+		\item \textbf{Red básica con etiquetas (\texttt{results/Basic\_interaction\_network.pdf}):} visualización general con nodos de tamaño fijo (\texttt{vertex.size = 5}) y etiquetas de los genes (\texttt{vertex.label.cex = 0.7}).
+		
+		\vspace{3mm}
+		
+		\item \textbf{Red sin etiquetas (\texttt{results/Network\_without\_labels.pdf}):} representación limpia de la topología (\texttt{vertex.label = NA}, \texttt{vertex.color = "orange"}, \texttt{vertex.size = 5}, \texttt{edge.width = 0.5}).
+		
+		\vspace{3mm}
+		
+		\item \textbf{Red escalada por grado (\texttt{results/Network\_degree\_hubs.pdf}):} visualización sin etiquetas en la que el tamaño de cada nodo es proporcional a su grado (\texttt{vertex.size = degree(g) / 2}, \texttt{vertex.color = "skyblue"}, \texttt{edge.width = 0.5}) para resaltar visualmente los nodos más conectados (\textit{hubs}).
+	\end{enumerate}
+	
+	\subsection{\textbf{Compartimento celular}}
+	
+	\subsection{\textbf{Detección de comunidades mediante \textit{clustering} de Louvain}}
 	
 	Con el objetivo de analizar la organización modular del interactoma y detectar agrupaciones de proteínas que presenten una mayor densidad de interacciones internas que con el resto de la red, estructuras topológicas que habitualmente reflejan complejos macromoleculares o rutas bioquímicas acopladas, se ejecutó un análisis de detección de comunidades mediante el \textit{script} \texttt{clustering.R}. Como entrada se empleó la tabla de interacciones previamente filtrada (\texttt{results/data/string\_network.txt}), a partir de la cual se reconstruyó el grafo no dirigido \texttt{g} (compuesto por 39 nodos conectados y 516 aristas, excluyendo los genes sin interacciones en STRING) mediante la función \texttt{graph\_from\_data\_frame(..., directed = FALSE)} del paquete \texttt{igraph}.
 	
+	\vspace{3mm}
+	
 	Para particionar la red se utilizó el algoritmo heurístico de Louvain implementado en la función \texttt{cluster\_louvain()} de \texttt{igraph} \cite{blondel2008fast}. Este método opera en dos fases iterativas que maximizan la métrica de modularidad ($Q$): en primer lugar, asigna cada nodo a una comunidad individual y evalúa de forma local la ganancia de modularidad al reubicar cada vértice en las comunidades de sus nodos vecinos hasta alcanzar un máximo local; posteriormente, colapsa cada comunidad detectada en un supernodo ponderado y repite el proceso de agregación jerárquica hasta que no se producen incrementos adicionales en $Q$. Debido a que el orden secuencial en el que se evalúan los nodos introduce un componente estocástico en la partición final, se fijó explícitamente una semilla aleatoria (\texttt{set.seed(123)}) antes de invocar el algoritmo, asegurando así la completa reproducibilidad computacional del resultado.
+	
+	\vspace{3mm}
 	
 	Una vez obtenida la estructura comunitaria, se extrajeron el número total de clústeres (\texttt{length(communities)}), el tamaño de cada comunidad (\texttt{sizes(\allowbreak communities)}) y la pertenencia individual de cada gen (\texttt{membership(communities)}), almacenando dicha clasificación en un fichero tabular (\texttt{\allowbreak results/data/louvain\_clusters.txt}) para su posterior evaluación funcional. Por último, se generó una representación gráfica de las comunidades sobre el grafo utilizando la función genérica \texttt{plot(\allowbreak communities, g, ...)} de \texttt{igraph} (configurada con tamaño de vértice \texttt{vertex.size = 5}, sin etiquetas de nodo \texttt{vertex.label = NA} y dimensiones de lienzo de $10 \times 10$ pulgadas), exportando el resultado en formato vectorial en \texttt{results/\allowbreak Clustering\_Louvain.pdf}.
 	
-	\subsection{Análisis de enriquecimiento funcional (ORA), contraste de universos y refinamiento multiontología}
+	\subsection{\textbf{Análisis de enriquecimiento funcional (ORA), contraste de universos y refinamiento multiontología}}
 	
 	Para determinar los procesos biológicos, funciones moleculares y localizaciones subcelulares sobrerrepresentadas en el conjunto de genes asociados al fenotipo \texttt{HP:0008316}, se llevó a cabo un análisis de sobrerrepresentación estadística (\textit{Over-Representation Analysis}, ORA) mediante el \textit{script} \texttt{functional\_enrichment.R}, empleando los paquetes \texttt{clusterProfiler} \cite{yu2012clusterprofiler}, \texttt{org.Hs.eg.db} y \texttt{enrichplot} de Bioconductor. Este método evalúa, mediante un contraste hipergeométrico (equivalente al test exacto de Fisher de una cola), si la proporción de genes anotados bajo un determinado término de \textit{Gene Ontology} (GO) en la lista de estudio supera significativamente la esperada por azar respecto a un conjunto de genes de referencia o fondo (\textit{universe}). En todos los contrastes se utilizó la nomenclatura oficial de símbolos génicos (\texttt{keyType = "SYMBOL"}), aplicando la corrección por múltiples comparaciones de Benjamini-Hochberg (\texttt{pAdjustMethod = "BH"}) con umbrales de significación de \texttt{pvalueCutoff = 0.05} y \texttt{qvalueCutoff = 0.2}.
+	
+	\vspace{3mm}
 	
 	El análisis funcional se estructuró en cuatro etapas complementarias:
 	
 	\begin{enumerate}
 		\item \textbf{Enriquecimiento global sobre el genoma anotado (GO-BP):} Se ejecutó la función \texttt{enrichGO()} sobre la lista completa de 49 genes descargados de la HPO (\texttt{results/data/hpo\_gene.txt}) restringida a la ontología de Procesos Biológicos (\texttt{ont = "BP"}), utilizando por defecto como universo de referencia la totalidad de genes humanos con anotación GO en \texttt{org.Hs.eg.db} ($N = 18\,196$). Los términos significativos se almacenaron en \texttt{results/data/GO\_enrichment.csv} y los diez más representativos se visualizaron mediante gráficos de puntos (\texttt{dotplot}) y de barras (\texttt{barplot}) en \texttt{results/GO\_Enrichment\_Global.pdf}.
 		
+		\vspace{3mm}
+		
 		\item \textbf{Control de sesgo mediante universo HPO:} Dado que los genes catalogados en la HPO constituyen un subconjunto de genes asociados a patología humana y presentan un mayor grado de anotación funcional que el promedio del genoma, se realizó un segundo análisis ORA sobre GO-BP sustituyendo el fondo genómico completo por el conjunto de todos los genes humanos con al menos una anotación fenotípica en la HPO ($N = 5\,124$), extraídos del fichero oficial \texttt{genes\_to\_phenotype.txt} del repositorio de HPO. De este modo se evitó el sesgo de selección derivado de estudiar genes patológicos frente a genes no caracterizados clínicamente, exportando los resultados en \texttt{results/data/GO\_enrichment\_hpo\_universe.csv}.
 		
+		\vspace{3mm}
+		
 		\item \textbf{Caracterización funcional por comunidades de Louvain:} A partir de la partición estructural almacenada en \texttt{results/data/louvain\_clusters.txt}, se agruparon los genes por comunidad y se aplicó un filtro de tamaño mínimo de cinco genes (\texttt{min\_size <- 5}), descartando posibles microclústeres cuya escasa cardinalidad compromete la estimación estable de los $q$-valores y tiende a producir términos triviales por mera co-anotación directa en STRING. Sobre cada comunidad válida (Clúster 1 con 18 genes y Clúster 2 con 21 genes) se ejecutó \texttt{enrichGO()} en GO-BP estableciendo como universo exclusivo los 39 genes presentes en la red PPI (\texttt{universe = clusters\_df\$gene}), con el fin de identificar las funciones específicas que diferencian a cada módulo respecto al resto del interactoma. Los resultados detallados y el resumen del término principal de cada comunidad se guardaron en \texttt{results/data/enrichment\_cluster\_1.csv}, \texttt{enrichment\_cluster\_2.csv} y \texttt{enrichment\_clusters\_summary.csv}, junto con sus gráficos en \texttt{results/\allowbreak GO\_Enrichment\_Clusters.pdf}.
+		
+		\vspace{3mm}
 		
 		\item \textbf{Refinamiento semántico y análisis multiontología (GO-BP, GO-MF y GO-CC):} Con el propósito de eliminar la redundancia jerárquica propia de la estructura en grafo acíclico dirigido de GO, se aplicó la función \texttt{simplify()} de \texttt{clusterProfiler} (umbral de similitud semántica \texttt{cutoff = 0.7}, seleccionando el término representante de menor \texttt{p.adjust}) sobre los resultados de GO-BP obtenidos con universo HPO. Asimismo, manteniendo dicho universo HPO y los mismos parámetros de filtrado y simplificación semántica, se extendió el análisis ORA a las ontologías de Función Molecular (\texttt{ont = "MF"}) y Componente Celular (\texttt{ont = "CC"}). Las tablas simplificadas se exportaron en formato CSV (\texttt{GO\_enrichment\_hpo\_simplified.csv}, \texttt{GO\_MF\_enrichment\_hpo.csv} y \texttt{GO\_CC\_enrichment\_hpo.csv}) y las visualizaciones integradas se compilaron en \texttt{results/GO\_Enrichment\_Refined.pdf}.
 	\end{enumerate}
 	
 	\section{Resultados}	
 	
-	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	\subsection{\textbf{Preparación del entorno de ejecución y obtención de genes hpo}}
 	
-	\subsection{Obtención de la red de interacción con string}
+	\subsection{\textbf{Obtención de la red de interacción con string}}
 	
-	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	\subsection{\textbf{Pasar la red string a igraph y calcular sus propiedades}}
 	
-	\subsection{Compartimento celular}
+	\subsection{\textbf{Compartimento celular}}
 	
-	\subsection{Estructura comunitaria de la red de interacción}
+	\subsection{\textbf{Estructura comunitaria de la red de interacción}}
 	
 	El particionamiento de la red PPI asociada al fenotipo \texttt{HP:0008316} mediante el algoritmo de Louvain dividió los 39 nodos conectados en 2 comunidades principales de tamaño equilibrado, tal como se detalla en la Tabla~\ref{tab:louvain_clusters} y se ilustra en la Figura~\ref{fig:louvain_clustering}:
 	
+	\vspace{3mm}
+	
 	\begin{itemize}
 		\item \textbf{Clúster 1 (18 genes; 46,2\,\% de los nodos conectados):} Está integrado exclusivamente por genes de localización nuclear (\texttt{NDUFS7}, \texttt{NDUFAF1}, \texttt{FOXRED1}, \texttt{NDUFS3}, \texttt{NDUFB11}, \texttt{NUBPL}, \texttt{NDUFAF2}, \texttt{AFG3L2}, \texttt{NDUFS8}, \texttt{NDUFAF3}, \texttt{TMEM126B}, \texttt{NDUFS2}, \texttt{NDUFAF4}, \texttt{NDUFAF5}, \texttt{NDUFA11}, \texttt{NDUFS1}, \texttt{TIMMDC1} y \texttt{NDUFAF8}). Destaca la presencia en este grupo de la práctica totalidad de factores de ensamblaje del Complejo I incluidos en la red (\texttt{NDUFAF1}--\texttt{NDUFAF5}, \texttt{NDUFAF8}, \texttt{FOXRED1}, \texttt{NUBPL}, \texttt{TMEM126B} y \texttt{TIMMDC1}), junto con varias subunidades centrales del brazo periférico y de membrana (\texttt{NDUFS1}, \texttt{NDUFS2}, \texttt{NDUFS3}, \texttt{NDUFS7}, \texttt{NDUFS8}, \texttt{NDUFA11}, \texttt{NDUFB11}) y la proteasa mitocondrial \texttt{AFG3L2}.
+		
+		\vspace{3mm}
+		
 		\item \textbf{Clúster 2 (21 genes; 53,8\,\% de los nodos conectados):} Agrupa los 10 genes codificados en el ADN mitocondrial presentes en el interactoma (\texttt{MT-ND1}, \texttt{MT-ND2}, \texttt{MT-ND3}, \texttt{MT-ND4}, \texttt{MT-ND5}, \texttt{MT-ND6}, \texttt{MT-CO1}, \texttt{MT-CO2}, \texttt{MT-CO3} y \texttt{MT-ATP6}) junto con 11 genes de origen nuclear (\texttt{SDHA}, \texttt{NDUFA1}, \texttt{NDUFA6}, \texttt{NDUFA9}, \texttt{NDUFB3}, \texttt{NDUFB9}, \texttt{NDUFB10}, \texttt{NDUFS4}, \texttt{NDUFS6}, \texttt{NDUFV1} y \texttt{NDUFV2}). En esta comunidad convergen subunidades estructurales y catalíticas de múltiples complejos de la cadena respiratoria mitocondrial (Complejos I, II, IV y V).
 	\end{itemize}
+	
+	\vspace{3mm}
 	
 	Desde el punto de vista topológico y visual (Figura~\ref{fig:louvain_clustering}), las dos comunidades detectadas no constituyen módulos aislados, sino que exhiben un fuerte solapamiento espacial en el núcleo central del grafo. Mientras que las conexiones intra-clúster (aristas negras) mantienen cohesionado cada grupo, se observa una elevada densidad de enlaces inter-clúster (aristas rojas) que conectan directamente los nodos centrales de ambas comunidades, en concordancia con la baja modularidad global previamente cuantificada ($Q = 0,0571$). Por su parte, en la periferia del diseño destacan nodos con menor conectividad interna dentro de su propia comunidad, como \texttt{NDUFAF8} y \texttt{TMEM126B} en los extremos superior e inferior del Clúster 1, o \texttt{MT-ATP6} en el margen derecho del Clúster 2.
 	
@@ -210,21 +271,33 @@
 		\label{fig:louvain_clustering}
 	\end{figure}
 	
-	\subsection{Análisis de enriquecimiento funcional (ORA)}
+	\subsection{\textbf{Análisis de enriquecimiento funcional (ORA)}}
 	
 	Con el fin de identificar las rutas metabólicas, procesos biológicos, funciones moleculares y localizaciones subcelulares asociadas al fenotipo \texttt{HP:0008316}, se evaluaron los resultados del análisis de sobrerrepresentación (ORA) en cuatro niveles sucesivos: (i) el análisis global de Procesos Biológicos (GO-BP) sobre el genoma humano anotado, (ii) el contraste controlado frente al universo de genes patológicos de la HPO, (iii) la caracterización funcional específica de cada comunidad detectada mediante Louvain, y (iv) el refinamiento semántico y multiontología (GO-BP, GO-MF y GO-CC).
 	
-	\subsubsection{Enriquecimiento global sobre el genoma anotado (GO-BP)}
+	\subsubsection{\textbf{Enriquecimiento global sobre el genoma anotado (GO-BP)}}
 	
 	El análisis de sobrerrepresentación funcional (ORA) de la lista inicial de 49 genes asociados a \texttt{HP:0008316} frente al genoma humano anotado en \texttt{org.Hs.eg.db} ($N = 18\,196$) logró mapear 40 genes codificantes de proteínas (excluyendo los 9 genes de ARN de transferencia mitocondrial) e identificó un total de \textbf{45 términos de Procesos Biológicos (GO-BP) estadísticamente significativos} ($p_{\text{adj}} < 0,05$; $q < 0,2$).
 	
+	\vspace{3mm}
+	
 	Tal como se detalla en la Tabla~\ref{tab:go_global_bp}, los términos más enriquecidos presentan valores de significación extremadamente elevados ($p_{\text{adj}}$ entre $2,07 \times 10^{-52}$ y $4,32 \times 10^{-50}$) y tasas de enriquecimiento (\textit{Fold Enrichment}) superiores a 93 veces respecto a lo esperado por azar, concentrándose de forma monográfica en tres ejes funcionales estrechamente acoplados:
+	
+	\vspace{3mm}
 	
 	\begin{itemize}
 		\item \textbf{Cadena de transporte electrónico mitocondrial:} Encabezando la significación estadística global destaca \textit{aerobic electron transport chain} (\texttt{GO:0019646}; $27/40$ genes; \textit{Fold Enrichment} $= 134,97$; $p_{\text{adj}} = 2,07 \times 10^{-52}$), acompañado por \textit{respiratory electron transport chain} (\texttt{GO:0022904}; $27/40$; $p_{\text{adj}} = 3,61 \times 10^{-51}$), \textit{electron transport chain} (\texttt{GO:0022900}; $27/40$; $p_{\text{adj}} = 3,29 \times 10^{-50}$) y el término específico del Complejo I \textit{mitochondrial electron transport, NADH to ubiquinone} (\texttt{GO:0006120}; $23/40$; \textit{Fold Enrichment} $= 209,25$; $p_{\text{adj}} = 4,32 \times 10^{-50}$).
+		
+		\vspace{3mm}
+		
 		\item \textbf{Fosforilación oxidativa y síntesis quimiosmótica de ATP:} El proceso con mayor cobertura génica absoluta es \textit{oxidative phosphorylation} (\texttt{GO:0006119}), que engloba a \textbf{29 de los 40 genes mapeados} ($72,5\,\%$; \textit{BgRatio} $= 141/18\,196$; \textit{Fold Enrichment} $= 93,56$; $p_{\text{adj}} = 2,80 \times 10^{-52}$), al incorporar tanto subunidades de los complejos respiratorios como \texttt{MT-ATP6} (Complejo V) y \texttt{NDUFB11}. Le siguen \textit{ATP synthesis coupled electron transport} (\texttt{GO:0042773}; $27/40$), \textit{mitochondrial ATP synthesis coupled electron transport} (\texttt{GO:0042775}; $27/40$) y \textit{proton motive force-driven mitochondrial ATP synthesis} (\texttt{GO:0042776}; $25/40$; \textit{Fold Enrichment} $= 162,46$).
+		
+		\vspace{3mm}
+		
 		\item \textbf{Biogénesis y ensamblaje del Complejo I:} Dentro de los diez términos principales emerge también el proceso específico \textit{NADH dehydrogenase complex assembly} (\texttt{GO:0010257}; $22/40$ genes; \textit{BgRatio} $= 40/18\,196$; \textit{Fold Enrichment} $= 250,20$; $p_{\text{adj}} = 4,32 \times 10^{-50}$), reflejando que más de la mitad de los genes de referencia anotados en todo el genoma humano para el ensamblaje del Complejo I están presentes en la lista asociada a \texttt{HP:0008316}.
 	\end{itemize}
+	
+	\vspace{3mm}
 	
 	Desde el punto de vista gráfico (Figura~\ref{fig:go_global}), la comparación entre ambas representaciones evidencia el impacto de la redundancia jerárquica de GO: mientras que el gráfico de barras (\textit{barplot}, ordenado por $p_{\text{adj}}$) prioriza las rutas específicas de transferencia electrónica, bombeo de protones y ensamblaje del Complejo I (\texttt{GeneRatio} entre $0,550$ y $0,725$), el gráfico de puntos (\textit{dotplot}, ordenado por \textit{GeneRatio}) agrupa en el extremo superior cinco términos bioenergéticos de carácter más general (\textit{oxidative phosphorylation}, \textit{aerobic respiration}, \textit{cellular respiration}, \textit{energy derivation by oxidation of organic compounds} y \textit{generation of precursor metabolites and energy}) que comparten exactamente una cobertura de $29/40$ genes ($\text{GeneRatio} = 0,725$).
 	
@@ -262,15 +335,23 @@
 		\label{fig:go_global}
 	\end{figure}
 	
-	\subsubsection{Contraste de enriquecimiento funcional con universo HPO}
+	\subsubsection{\textbf{Contraste de enriquecimiento funcional con universo HPO}}
 	
 	Al restringir el fondo estadístico (\textit{universe}) de los $18\,196$ genes humanos anotados en GO al subconjunto de \textbf{$5\,124$ genes con anotación fenotípica en la HPO}, el análisis ORA sobre los 40 genes mapeados identificó un total de \textbf{54 términos de Procesos Biológicos (GO-BP) significativos} ($p_{\text{adj}} < 0,05$; $q < 0,2$).
+	
+	\vspace{3mm}
 	
 	La comparación entre ambos fondos reveló tres efectos cuantitativos principales:
 	
 	\begin{itemize}
 		\item \textbf{Estabilidad de los procesos bioenergéticos centrales:} Los diez términos más significativos mantienen valores ajustados extremadamente robustos ($p_{\text{adj}}$ entre $1,76 \times 10^{-43}$ y $2,22 \times 10^{-42}$; Tabla~\ref{tab:go_hpo_bp}), encabezados por \textit{aerobic electron transport chain} (\texttt{GO:0019646}; $27/40$; \textit{BgRatio} $= 61/5\,124$; $p_{\text{adj}} = 1,76 \times 10^{-43}$), \textit{proton motive force-driven mitochondrial ATP synthesis} (\texttt{GO:0042776}; $25/40$; \textit{BgRatio} $= 44/5\,124$; $p_{\text{adj}} = 1,76 \times 10^{-43}$) y \textit{oxidative phosphorylation} (\texttt{GO:0006119}; $29/40$; \textit{BgRatio} $= 85/5\,124$; $p_{\text{adj}} = 1,76 \times 10^{-43}$). Asimismo, los términos específicos de biogénesis del Complejo I (\textit{NADH dehydrogenase complex assembly}, \texttt{GO:0010257}, y \textit{mitochondrial respiratory chain complex I assembly}, \texttt{GO:0032981}) ascienden a las posiciones séptima y octava del ranking ($22/40$; \textit{BgRatio} $= 29/5\,124$; \textit{Fold Enrichment} $= 97,18$; $p_{\text{adj}} = 1,41 \times 10^{-42}$).
+		
+		\vspace{3mm}
+		
 		\item \textbf{Ajuste proporcional de las tasas de enriquecimiento:} Debido a que aproximadamente dos tercios de los genes humanos anotados en rutas respiratorias están asociados a patologías catalogadas en la HPO (por ejemplo, $85$ de los $141$ genes de fosforilación oxidativa y $29$ de los $40$ genes de ensamblaje del Complejo I), los valores de \textit{Fold Enrichment} se moderan de manera proporcional respecto al universo genómico completo (pasando de $250,20$ a $97,18$ en \texttt{GO:0010257}, y de $93,56$ a $43,70$ en \texttt{GO:0006119}), conservando intacta la jerarquía funcional.
+		
+		\vspace{3mm}
+		
 		\item \textbf{Filtrado de asociaciones pleiotrópicas marginales e incorporación de transporte iónico:} El cambio de universo eliminó por completo los dos términos de desarrollo embrionario del sistema nervioso central detectados marginalmente frente al genoma completo (\textit{cerebellum development}, \texttt{GO:0021549}, y \textit{metencephalon development}, \texttt{GO:0022037}; ambos con solo $2/40$ genes y $p_{\text{adj}} > 0,03$), confirmando su carácter espurio. Paralelamente, el menor número de pruebas múltiples en el universo HPO permitió aflorar 11 términos adicionales vinculados al metabolismo de nucleósidos fosfato (\texttt{GO:0006753}; $26/40$; $p_{\text{adj}} = 1,61 \times 10^{-22}$) y al transporte transmembrana de cationes monovalentes/protones (\textit{monoatomic cation transmembrane transport}, \texttt{GO:0098655}; $26/40$; $p_{\text{adj}} = 7,53 \times 10^{-19}$).
 	\end{itemize}
 	
@@ -298,12 +379,17 @@
 		\end{tabular}
 	\end{table}
 	
-	\subsubsection{Caracterización funcional por comunidades de Louvain}
+	\subsubsection{\textbf{Caracterización funcional por comunidades de Louvain}}
 	
 	El filtrado de tamaño mínimo ($\ge 5$ genes) retuvo las dos comunidades principales identificadas por el algoritmo de Louvain (Clúster 1 con 18 genes y Clúster 2 con 21 genes). Al ejecutar el análisis ORA de cada módulo tomando como universo exclusivo los 39 nodos de la red PPI, ambas comunidades mostraron perfiles funcionales claramente diferenciados y estadísticamente significativos (Tabla~\ref{tab:go_clusters} y Figura~\ref{fig:go_clusters}):
 	
+	\vspace{3mm}
+	
 	\begin{itemize}
 		\item \textbf{Clúster 1 (18 genes — Biogénesis y ensamblaje estructural mitocondrial):} Su término principal es \textit{cellular component organization} ($16/18$ genes; $\text{GeneRatio} = 0,889$; $p_{\text{adj}} \approx 0,021$), acompañado por \textit{cellular component organization or biogenesis} ($16/18$). Dentro del bloque de términos con cobertura de $15/18$ genes ($\text{GeneRatio} = 0,833$) destacan rutas específicas de organización subcelular y ensamblaje macromolecular, incluyendo \textit{organelle organization}, \textit{mitochondrion organization}, \textit{NADH dehydrogenase complex assembly}, \textit{mitochondrial respiratory chain complex I assembly} y \textit{mitochondrial respiratory chain complex assembly} ($p_{\text{adj}} \approx 0,022$), seguidos por \textit{cellular component assembly}, \textit{protein-containing complex organization} y \textit{cellular component biogenesis} ($p_{\text{adj}} \approx 0,031$).
+		
+		\vspace{3mm}
+		
 		\item \textbf{Clúster 2 (21 genes — Catálisis bioenergética y transporte transmembrana de protones):} Presenta como término más significativo \textit{proton transmembrane transport} ($20/21$ genes; $\text{GeneRatio} = 0,952$; $p_{\text{adj}} \approx 3,5 \times 10^{-4}$), junto con \textit{transport}, \textit{monoatomic ion transport} y \textit{monoatomic cation transport} ($20/21$). Asimismo, la totalidad de los genes de esta comunidad ($21/21$ genes; $\text{GeneRatio} = 1,000$) participa de manera unánime en los cinco procesos centrales de conversión energética: \textit{generation of precursor metabolites and energy}, \textit{oxidative phosphorylation}, \textit{aerobic respiration}, \textit{energy derivation by oxidation of organic compounds} y \textit{cellular respiration} ($p_{\text{adj}} \approx 3,5 \times 10^{-4}$), además de \textit{metabolic process} ($21/21$; $p_{\text{adj}} \approx 7,5 \times 10^{-4}$).
 	\end{itemize}
 	
@@ -335,14 +421,20 @@
 		}
 	\end{table}
 	
-	\subsubsection{Refinamiento semántico y análisis multiontología (GO-BP, GO-MF y GO-CC)}
+	\subsubsection{\textbf{Refinamiento semántico y análisis multiontología (GO-BP, GO-MF y GO-CC)}}
 	
 	Con el objetivo de eliminar la redundancia jerárquica de GO y obtener una visión funcional integral bajo el universo controlado de la HPO, se aplicó la simplificación semántica (\texttt{cutoff = 0,7}) sobre los resultados de Procesos Biológicos y se extendió el análisis ORA a las ontologías de Función Molecular (GO-MF) y Componente Celular (GO-CC) (Tabla~\ref{tab:go_multiontologia} y Figura~\ref{fig:go_refined_all}):
+	
+	\vspace{3mm}
 	
 	\begin{itemize}
 		\item \textbf{Procesos Biológicos simplificados (GO-BP):} El filtrado semántico redujo los 54 términos originales a \textbf{12 procesos no redundantes} ($p_{\text{adj}}$ entre $1,76 \times 10^{-43}$ y $4,37 \times 10^{-4}$). Los cuatro términos principales condensan la firma bioenergética y estructural central: \textit{aerobic electron transport chain} (\texttt{GO:0019646}; $27/40$; $p_{\text{adj}} = 1,76 \times 10^{-43}$), \textit{proton motive force-driven mitochondrial ATP synthesis} (\texttt{GO:0042776}; $25/40$; $p_{\text{adj}} = 1,76 \times 10^{-43}$), \textit{oxidative phosphorylation} (\texttt{GO:0006119}; $29/40$; $p_{\text{adj}} = 1,76 \times 10^{-43}$) y \textit{mitochondrial respiratory chain complex I assembly} (\texttt{GO:0032981}; $22/40$; \textit{Fold Enrichment} $= 97,18$; $p_{\text{adj}} = 1,41 \times 10^{-42}$). Además, emergen explícitamente procesos complementarios como \textit{proton transmembrane transport} (\texttt{GO:1902600}; $25/40$; $p_{\text{adj}} = 1,04 \times 10^{-33}$), \textit{mitochondrion organization} (\texttt{GO:0007005}; $22/40$; $p_{\text{adj}} = 6,06 \times 10^{-23}$) y \textit{response to oxygen levels} (\texttt{GO:0070482}; $7/40$; $p_{\text{adj}} = 4,37 \times 10^{-4}$).
 		
+		\vspace{3mm}
+		
 		\item \textbf{Función Molecular (GO-MF):} El análisis sobre 39 genes mapeados (frente a un universo HPO de $5\,106$ genes anotados en MF) identificó exactamente \textbf{6 actividades moleculares no redundantes}: \textit{oxidoreduction-driven active transmembrane transporter activity} (\texttt{GO:0015453}; $24/39$; \textit{Fold Enrichment} $= 68,31$; $p_{\text{adj}} = 7,67 \times 10^{-41}$), \textit{NADH dehydrogenase (ubiquinone) activity} (\texttt{GO:0008137}; $21/39$; \textit{Fold Enrichment} $= 91,65$; $p_{\text{adj}} = 1,93 \times 10^{-39}$), \textit{NADH dehydrogenase activity} (\texttt{GO:0003954}; $21/39$; $p_{\text{adj}} = 3,16 \times 10^{-38}$), \textit{electron transfer activity} (\texttt{GO:0009055}; $24/39$; $p_{\text{adj}} = 1,44 \times 10^{-35}$), \textit{proton transmembrane transporter activity} (\texttt{GO:0015078}; $25/39$; $p_{\text{adj}} = 4,88 \times 10^{-34}$) y \textit{iron-sulfur cluster binding} (\texttt{GO:0051536}; $5/39$; \textit{Fold Enrichment} $= 24,25$; $p_{\text{adj}} = 5,89 \times 10^{-6}$).
+		
+		\vspace{3mm}
 		
 		\item \textbf{Componente Celular (GO-CC):} Sobre los 40 genes mapeados (universo HPO de $5\,196$ genes en CC) se obtuvieron \textbf{8 compartimentos y complejos supramoleculares significativos}. Destaca la localización casi unánime en \textit{mitochondrial inner membrane} (\texttt{GO:0005743}; \textbf{37/40 genes}, $92,5\,\%$; $p_{\text{adj}} = 9,65 \times 10^{-47}$) y la máxima significación en \textit{respiratory chain complex} (\texttt{GO:0098803}; $29/40$; \textit{Fold Enrichment} $= 53,82$; $p_{\text{adj}} = 6,23 \times 10^{-47}$), seguidos por \textit{oxidoreductase complex} (\texttt{GO:1990204}; $28/40$; $p_{\text{adj}} = 2,27 \times 10^{-40}$), \textit{transmembrane transporter complex} (\texttt{GO:1902495}; $28/40$), \textit{transporter complex} (\texttt{GO:1990351}; $28/40$), \textit{mitochondrial matrix} (\texttt{GO:0005759}; $11/40$; $p_{\text{adj}} = 2,04 \times 10^{-5}$), \textit{cytochrome complex} (\texttt{GO:0070069}; $3/40$; $p_{\text{adj}} = 2,07 \times 10^{-3}$) y \textit{mitochondrial protein-containing complex} (\texttt{GO:0098798}; $3/40$; $p_{\text{adj}} = 2,66 \times 10^{-2}$).
 	\end{itemize}
@@ -399,35 +491,39 @@
 	
 	% [Nota para el equipo: insertar aquí el párrafo inicial sobre la extracción HPO, construcción del interactoma en STRING y análisis de centralidad/hubs antes de pasar a la estructura modular.]
 	
-	\subsection{Preparación del entorno de ejecución y obtención de genes hpo}
+	\subsection{\textbf{Preparación del entorno de ejecución y obtención de genes hpo}}
 	
-	\subsection{Obtención de la red de interacción con string}
+	\subsection{\textbf{Obtención de la red de interacción con string}}
 	
-	\subsection{Pasar la red string a igraph y calcular sus propiedades}
+	\subsection{\textbf{Pasar la red string a igraph y calcular sus propiedades}}
 	
-	\subsection{Compartimento celular}
+	\subsection{\textbf{Compartimento celular}}
 	
-	\vspace{1em}
-	
-	\subsection{Segregación genómica y organización modular de la cadena respiratoria}
+	\subsection{\textbf{Segregación genómica y organización modular de la cadena respiratoria}}
 	
 	El particionamiento mediante el algoritmo de Louvain reveló que el interactoma asociado al fenotipo \texttt{HP:0008316} (\textit{Abnormal mitochondria in muscle tissue}) no constituye un bloque homogéneo, sino que se articula en dos comunidades estructurales altamente cohesivas que reflejan la dualidad genómica característica del sistema OXPHOS humano. Por un lado, el Clúster 1 ($n = 18$) está integrado exclusivamente por genes de herencia nuclear (ADNn), entre los que destacan factores de ensamblaje y chaperonas mitocondriales (\texttt{NDUFAF1}--\texttt{NDUFAF5}, \texttt{NDUFAF8}, \texttt{FOXRED1}, \texttt{TIMMDC1}, \texttt{TMEM126B}, \texttt{NUBPL}) junto con subunidades estructurales nucleares del Complejo I. Por otro lado, el Clúster 2 ($n = 21$) agrupa la totalidad de los genes codificados por el ADN mitocondrial presentes en la red ($10$ genes: \texttt{MT-ND1}--\texttt{MT-ND6}, \texttt{MT-CO1}--\texttt{MT-CO3} y \texttt{MT-ATP6}) junto con $11$ subunidades nucleares del núcleo catalítico (\texttt{NDUFV1}, \texttt{NDUFV2}, \texttt{NDUFS4}, \texttt{NDUFS6}, \texttt{SDHA}, entre otras).
 	
+	\vspace{3mm}
+	
 	Desde un punto de vista fisiopatológico, esta segregación topológica sugiere que las alteraciones ultraestructurales observadas en la biopsia de músculo esquelético, como la proliferación mitocondrial compensatoria, las fibras rojo-rasgadas (\textit{ragged-red fibers}) o la desorganización de las crestas mitocondriales, emergen por dos vías moleculares complementarias: defectos en la maquinaria nuclear encargada de la biogénesis y estabilización de los complejos respiratorios (Clúster 1), o mutaciones directas en el núcleo catalítico mitocondrial responsable de la transferencia electrónica y el bombeo de protones (Clúster 2). La elevada densidad de enlaces inter-clúster observada en el grafo confirma que ambos módulos operan de forma estrechamente acoplada, de modo que la pérdida de función en los factores de ensamblaje nucleares compromete la estabilidad física de las subunidades catalíticas mitocondriales.
 	
-	\subsection{Control del sesgo de verificación mediante el universo HPO}
+	\subsection{\textbf{Control del sesgo de verificación mediante el universo HPO}}
 	
 	Desde una perspectiva metodológica, el contraste entre el fondo genómico completo ($N = 18\,196$) y el universo restringido a genes con anotación fenotípica en la HPO ($N = 5\,124$) constituye un paso crítico para garantizar la especificidad biológica de los resultados. Cuando se emplea todo el genoma como referencia, los análisis ORA sobre listas de genes asociados a enfermedades monogénicas suelen inflar la significación de rutas genéricas por un efecto de sesgo de verificación (\textit{ascertainment bias}), dado que los genes patológicos están mucho mejor caracterizados funcionalmente que el resto del proteoma.
 	
+	\vspace{3mm}
+	
 	La reducción del $56,5\,\%$ en el número de términos GO-BP significativos al aplicar el universo HPO (pasando de $124$ a $54$ procesos) demuestra que este filtrado depura eficazmente las categorías periféricas o redundantes, conservando únicamente aquellas rutas que distinguen específicamente al fenotipo \texttt{HP:0008316} frente a cualquier otra patología humana. El hecho de que los procesos centrales de fosforilación oxidativa y ensamblaje del Complejo I mantengan valores ajustados inferiores a $10^{-42}$ bajo este universo estricto valida que el colapso bioenergético constituye la firma molecular genuina de las anomalías mitocondriales musculares, y no un artefacto derivado del sesgo de anotación clínica.
 	
-	\subsection{Especialización funcional de las comunidades y convergencia multiontología}
+	\subsection{\textbf{Especialización funcional de las comunidades y convergencia multiontología}}
 	
 	El análisis de sobrerrepresentación intra-red utilizando los $39$ nodos del interactoma como fondo estadístico permitió resolver la división funcional del trabajo entre ambas comunidades. Mientras que el Clúster 1 concentra los procesos de ensamblaje macromolecular del Complejo I (\texttt{GO:0032981}) y la inserción de proteínas en la membrana mitocondrial (\texttt{GO:0051204}), el Clúster 2 se especializa en las reacciones bioenergéticas terminales de síntesis de ATP acoplada al transporte de electrones (\texttt{GO:0042776}, \texttt{GO:0019646}). Esta complementariedad funcional explica por qué defectos genéticos en cualquiera de los dos módulos desembocan en un mismo fenotipo clínico de intolerancia al ejercicio, debilidad muscular proximal y acidosis láctica, dado que el músculo esquelético posee una demanda energética extraordinariamente elevada y depende de forma crítica de la integridad de la fosforilación oxidativa.
 	
+	\vspace{3mm}
+	
 	Asimismo, la integración multiontología tras la poda de similitud semántica (\texttt{cutoff = 0,7}) establece una coherencia directa entre el proceso biológico (GO-BP), el mecanismo bioquímico (GO-MF) y la localización subcelular (GO-CC). En concreto, el enriquecimiento en actividades de NADH deshidrogenasa, transferencia electrónica y unión a clústeres hierro-azufre (\texttt{GO:0008137}, \texttt{GO:0051536}) se circunscribe casi en su totalidad a los complejos oxidorreductasas anclados en la membrana mitocondrial interna (\texttt{GO:0005743}, $37/40$ genes). Esta localización explica el impacto morfológico directo sobre la arquitectura de las crestas mitocondriales: al actuar los supercomplejos de la cadena respiratoria y la ATP sintasa como determinantes estructurales de la curvatura de la membrana interna, la deficiencia de cualquiera de sus subunidades induce las deformaciones ultraestructurales que definen el término \texttt{HP:0008316}.
 	
-	\subsection{Limitaciones del estudio}
+	\subsection{\textbf{Limitaciones del estudio}}
 	
 	Finalmente, deben considerarse ciertas limitaciones inherentes a la aproximación bioinformática empleada. En primer lugar, las bases de datos de interacción proteína-proteína como STRING presentan un sesgo histórico hacia complejos multiproteicos extensamente estudiados como el Complejo I mitocondrial, lo que puede subrepresentar proteínas periféricas implicadas en la dinámica mitocondrial (fisión, fusión o mitofagia) cuya asociación con el fenotipo muscular esté menos documentada. En segundo lugar, el interactoma reconstruido constituye una representación estática e independiente del contexto tisular; aunque los genes analizados se seleccionaron por su expresión fenotípica en tejido muscular, el grafo no incorpora niveles de expresión diferencial específicos de fibras musculares oxidativas frente a glucolíticas ni variaciones postraduccionales. Futuros estudios que integren datos transcriptómicos de tejido muscular humano (como GTEx) sobre esta red modular permitirían ponderar las interacciones según su abundancia fisiológica real en el miocito.
 	
