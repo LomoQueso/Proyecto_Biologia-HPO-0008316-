@@ -11,6 +11,8 @@
 \usepackage{graphicx}
 \usepackage[utf8]{inputenc}
 \usepackage{float}
+\usepackage{booktabs}
+\usepackage{placeins}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -104,7 +106,6 @@
 	\vspace{3mm}
 	
 	Con el fin de abordar esta cuestión, el objetivo de este proyecto es caracterizar la red de interacciones proteína-proteína asociada al fenotipo Abnormal mitochondria in muscle tissue (HP:0008316), analizar su estructura comunitaria y su grado de modularidad frente a redes aleatorias equivalentes, e identificar las rutas biológicas y los compartimentos celulares enriquecidos atendiendo al origen nuclear o mitocondrial de sus genes. 
-	
 	
 	\section{Objetivos}
 	
@@ -224,7 +225,75 @@
 	
 	\subsection{\textbf{Obtención de la red de interacción con string}}
 	
-	\subsection{\textbf{Pasar la red string a igraph y calcular sus propiedades}}
+	\subsection{\textbf{Transformar la red STRINGdb para su lectura en R y posterior visualización}}
+	
+	La red se construyó con \textbf{39 nodos} y \textbf{516 aristas}, quedando \textbf{1 gen} mapeado en \texttt{string\_ids.txt} sin interacciones dentro de la red. Las métricas topológicas obtenidas se resumen en la Tabla~\ref{tab:propiedades_red}.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Propiedades topológicas globales de la red de interacción proteica obtenida.}
+		\label{tab:propiedades_red}
+		\renewcommand{\arraystretch}{1.4}
+		\begin{tabular}{lc}
+			\toprule
+			\textbf{Métrica} & \textbf{Valor obtenido} \\
+			\midrule
+			Nodos & 39 \\
+			Aristas & 516 \\
+			Genes sin interacciones & 1 \\
+			Grado medio & 26.46154 \\
+			Densidad & 0.6963563 \\
+			Dispersión & 0.3036437 \\
+			Modularidad ($Q$, Louvain) & 0.05639685 \\
+			Longitud promedio de camino & 1.330634 \\
+			Diámetro & 3 \\
+			Asortatividad por grado & 0.02032598 \\
+			\bottomrule
+		\end{tabular}
+		\renewcommand{\arraystretch}{1.0}
+	\end{table}
+	
+	Los cinco primeros valores de centralidad de cercanía registrados en consola fueron \texttt{0.02380952}, \texttt{0.02173913}, \texttt{0.01470588}, \texttt{0.02439024} y \texttt{0.01724138}.
+	
+	\vspace{3mm}
+	
+	En la prueba de aleatoriedad frente a \texttt{100} redes \texttt{sample\_gnm} con 39 nodos y 516 aristas, la modularidad media aleatoria fue de \textbf{0.05904609} ($\text{SD} = 0.005658371$), frente a una modularidad observada de \textbf{0.05639685}, obteniéndose un \textit{p}-valor empírico de \textbf{0.63}. Como se muestra en la Figura~\ref{fig:modularidad_aleatoria}, la línea roja correspondiente a la modularidad observada queda situada en el centro de la distribución aleatoria (comprendida aproximadamente entre \texttt{0.045} y \texttt{0.075}.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.75\textwidth]{../results/Net_modularity.pdf}
+		\caption{Distribución de la modularidad ($Q$) obtenida en 100 redes aleatorias Erd\H{o}s--Rényi equivalentes frente a la modularidad observada en la red real (línea vertical roja, $Q = 0.0564$).}
+		\label{fig:modularidad_aleatoria}
+	\end{figure}
+	
+	En cuanto a las visualizaciones de la red (Figura~\ref{fig:red_basica}), se observa una única componente conexa formada por un núcleo central densamente interconectado y un reducido número de nodos periféricos con pocas conexiones, destacando el nodo superior izquierdo \texttt{NDUFAF8}, conectado por una única arista al núcleo, así como los nodos periféricos \texttt{AFG3L2}, \texttt{NUBPL}, \texttt{SDHA}, \texttt{MT-ATP6} y \texttt{TMEM126B}.
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.85\textwidth]{../results/Basic_interaction_network.pdf}
+		\caption{Visualización básica de la red de interacción proteica con etiquetas de los nodos.}
+		\label{fig:red_basica}
+	\end{figure}
+	
+	Para inspeccionar con mayor limpieza la estructura de conexiones sin que las etiquetas de los genes interfieran visualmente, se generó la representación sin etiquetas (Figura~\ref{fig:red_sin_etiquetas}), donde se aprecia con claridad el contraste entre la alta densidad del núcleo central y los enlaces más aislados hacia la periferia.
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.85\textwidth]{../results/Network_without_labels.pdf}
+		\caption{Representación topológica de la red sin etiquetas para apreciar la estructura de conexiones.}
+		\label{fig:red_sin_etiquetas}
+	\end{figure}
+	
+	Por último, en la representación escalada por grado (Figura~\ref{fig:red_hubs}), la mayoría de los nodos del núcleo central muestran tamaños grandes y homogéneos entre sí, frente al tamaño reducido de los nodos periféricos.
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.85\textwidth]{../results/Network_degree_hubs.pdf}
+		\caption{Visualización de la red con tamaño de nodo proporcional a su grado (\textit{hubs}).}
+		\label{fig:red_hubs}
+	\end{figure}
+	
+	\FloatBarrier
 	
 	\subsection{\textbf{Compartimento celular}}
 	
