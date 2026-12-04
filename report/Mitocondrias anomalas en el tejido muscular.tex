@@ -139,11 +139,11 @@
 	
 	\subsection{\textbf{Transformar la red STRINGdb para su lectura en R y posterior visualización}}
 	
-	La construcción, el análisis topológico y la representación gráfica de la red de interacción proteica se llevaron a cabo en R mediante el paquete \texttt{igraph}. Como archivos de entrada se emplearon \texttt{results/data/string\_network.txt} (interacciones obtenidas de STRING) y \texttt{results/data/string\_ids.txt} (identificadores mapeados), verificando previamente su existencia antes de leerlos como tablas.
+	La construcción, el análisis topológico y la representación gráfica de la red de interacción proteica se llevaron a cabo en R mediante el paquete \texttt{igraph} (\cite{Csardi2006}). Como archivos de entrada se emplearon \texttt{results/data/string\_network.txt} (interacciones obtenidas de STRING) y \texttt{results/data/string\_ids.txt} (identificadores mapeados), verificando previamente su existencia antes de leerlos como tablas (\cite{Szklarczyk2023}).
 	
 	\vspace{3mm}
 	
-	A partir de \texttt{string\_network.txt}, se construyó un grafo no dirigido mediante \texttt{graph\_from\_data\_frame(..., directed = FALSE)} y se identificaron los genes presentes en \texttt{string\_ids.txt} sin interacciones en la red mediante \texttt{setdiff()}. Sobre este grafo se calcularon las siguientes propiedades estructurales:
+	A partir de \texttt{string\_network.txt}, se construyó un grafo no dirigido mediante \texttt{graph\_from\_data\_frame(..., directed = FALSE)} y se identificaron los genes presentes en \texttt{string\_ids.txt} sin interacciones en la red mediante \texttt{setdiff()} (\cite{Csardi2006}). Sobre este grafo se calcularon las siguientes propiedades estructurales:
 	
 	\vspace{3mm}
 	
@@ -161,11 +161,11 @@
 	
 	\vspace{3mm}
 	
-	Para evaluar si la modularidad observada difería de lo esperado por azar, se fijó una semilla aleatoria (\texttt{set.seed(42)}) y se generaron \texttt{100} redes aleatorias no dirigidas (\texttt{n\_sim <- 100}) mediante \texttt{sample\_gnm()} con el mismo número de nodos y aristas que el grafo original. En cada simulación se calculó la modularidad con \texttt{cluster\_louvain()}, obteniendo la media, la desviación estándar (\texttt{SD}) y un \textit{p}-valor empírico definido como la proporción de redes aleatorias con modularidad igual o superior a la observada (\texttt{mean(q\_random >= modularidad)}), exportando el histograma comparativo en \texttt{results/Net\_modularity.pdf}.
+	Para evaluar si la modularidad observada difería de lo esperado por azar, se fijó una semilla aleatoria (\texttt{set.seed(42)}) y se generaron \texttt{100} redes aleatorias no dirigidas (\texttt{n\_sim <- 100}) mediante \texttt{sample\_gnm()} con el mismo número de nodos y aristas que el grafo original (\cite{Erds2022}). En cada simulación se calculó la modularidad con \texttt{cluster\_louvain()} (\cite{Blondel2008}), obteniendo la media, la desviación estándar (\texttt{SD}) y un \textit{p}-valor empírico definido como la proporción de redes aleatorias con modularidad igual o superior a la observada (\texttt{mean(q\_random >= modularidad)}), exportando el histograma comparativo en \texttt{results/Net\_modularity.pdf}.
 	
 	\vspace{3mm}
 	
-	Finalmente, se generaron tres representaciones visuales del grafo en formato PDF mediante la función \texttt{plot()} de \texttt{igraph} para inspeccionar su arquitectura:
+	Finalmente, se generaron tres representaciones visuales del grafo en formato PDF mediante la función \texttt{plot()} de \texttt{igraph} para inspeccionar su arquitectura (\cite{Csardi2006}):
 	
 	\vspace{3mm}
 	
@@ -257,7 +257,7 @@
 	
 	\vspace{3mm}
 	
-	En la prueba de aleatoriedad frente a \texttt{100} redes \texttt{sample\_gnm} con 39 nodos y 516 aristas, la modularidad media aleatoria fue de \textbf{0.05904609} ($\text{SD} = 0.005658371$), frente a una modularidad observada de \textbf{0.05639685}, obteniéndose un \textit{p}-valor empírico de \textbf{0.63}. Como se muestra en la Figura~\ref{fig:modularidad_aleatoria}, la línea roja correspondiente a la modularidad observada queda situada en el centro de la distribución aleatoria (comprendida aproximadamente entre \texttt{0.045} y \texttt{0.075}.
+	En la prueba de aleatoriedad frente a \texttt{100} redes \texttt{sample\_gnm} con 39 nodos y 516 aristas, la modularidad media aleatoria fue de \textbf{0.05904609} ($\text{SD} = 0.005658371$), frente a una modularidad observada de \textbf{0.05639685}, obteniéndose un \textit{p}-valor empírico de \textbf{0.63} (\cite{Blondel2008}; \cite{Erds2022}). Como se muestra en la Figura~\ref{fig:modularidad_aleatoria}, la línea roja correspondiente a la modularidad observada queda situada en el centro de la distribución aleatoria (comprendida aproximadamente entre \texttt{0.045} y \texttt{0.075}.
 	
 	\begin{figure}[htbp]
 		\centering
@@ -558,13 +558,17 @@
 	
 	\section{Discusión}
 	
-	% [Nota para el equipo: insertar aquí el párrafo inicial sobre la extracción HPO, construcción del interactoma en STRING y análisis de centralidad/hubs antes de pasar a la estructura modular.]
-	
 	\subsection{\textbf{Preparación del entorno de ejecución y obtención de genes hpo}}
 	
 	\subsection{\textbf{Obtención de la red de interacción con string}}
 	
-	\subsection{\textbf{Pasar la red string a igraph y calcular sus propiedades}}
+	\subsection{\textbf{Transformar la red STRINGdb para su lectura en R y posterior visualización}}
+	
+	Tanto las métricas globales como las representaciones gráficas coinciden en describir una red compacta y altamente cohesionada. Con 39 nodos y 516 aristas, cada nodo mantiene en promedio más de 26 interacciones (densidad cercana a \texttt{0.70}), con caminos muy cortos entre pares de proteínas (longitud media de \texttt{1.33} y diámetro de \texttt{3}). Visualmente, este patrón se refleja en las Figuras~\ref{fig:red_sin_etiquetas} y~\ref{fig:red_hubs} como un bloque central muy denso de proteínas fuertemente interconectadas rodeado por unos pocos nodos periféricos con menor conectividad. A nivel biológico, este comportamiento es coherente con un conjunto de genes funcionalmente muy relacionados —entre los que destacan numerosas subunidades y factores de ensamblaje de la cadena respiratoria mitocondrial (familias \texttt{NDUF*}, \texttt{MT-ND*}, \texttt{MT-CO*}, \texttt{SDHA}, \texttt{MT-ATP6})— que actúan de forma coordinada.
+	
+	\vspace{3mm}
+	
+	Esta misma arquitectura explica que la modularidad global detectada mediante Louvain sea baja (\texttt{0.0564}) y no supere a la esperada por azar en redes \texttt{sample\_gnm} equivalentes (\textit{p}-valor empírico = \texttt{0.63}; media aleatoria = \texttt{0.0590}) (\cite{Blondel2008}; \cite{Erds2022}). Al existir un núcleo central tan densamente conectado y una asortatividad próxima a cero (\texttt{0.0203}), la red no se fragmenta en comunidades claramente separadas, sino que funciona prácticamente como un único módulo principal con algunos nodos periféricos. Además, en la Figura~\ref{fig:red_hubs} se aprecia que no existe un único \textit{hub} aislado que domine toda la red, sino un amplio grupo de nodos centrales con conectividad elevada y similar entre sí.
 	
 	\subsection{\textbf{Compartimento celular}}
 	
