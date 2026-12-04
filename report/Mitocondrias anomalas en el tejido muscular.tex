@@ -73,6 +73,7 @@
 				%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 				%% RESUMEN BREVE DE NO MAS DE 100 PALABRAS   %%
 				%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%	
+				Las miopatías mitocondriales asociadas al fenotipo \texttt{HP:0008316} (\textit{Abnormal mitochondria in muscle tissue}) alteran la bioenergética muscular. Mediante un flujo reproducible en R, se reconstruyó el interactoma de 49 genes fenotípicos en STRING v12.5, obteniendo una red altamente cohesionada de 39 proteínas mitocondriales y 516 interacciones ($Q = 0{,}0564$; $p = 0{,}63$ frente a redes aleatorias), además de \textit{MYH7} aislado. El análisis reveló una dualidad genómica (29 genes nucleares y 10 mitocondriales) y dos comunidades funcionales especializadas en el ensamblaje del Complejo I y la fosforilación oxidativa ($p_{\mathrm{adj}} < 10^{-42}$ bajo universo HPO).
 				
 			\end{abstract}
 			
@@ -81,9 +82,11 @@
 			%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 			
 			\begin{keyword}
-				\kwd{}
-				\kwd{}
-				\kwd{}
+				\kwd{Biología de sistemas}
+				\kwd{Redes PPI}
+				\kwd{HP:0008316}
+				\kwd{Miopatías mitocondriales}
+				\kwd{Enriquecimiento funcional}
 			\end{keyword}
 			
 			
@@ -203,21 +206,14 @@
 		\item \textbf{Red escalada por grado (\texttt{results/Network\_degree\_hubs.pdf}):} visualización sin etiquetas en la que el tamaño de cada nodo es proporcional a su grado (\texttt{vertex.size = degree(g) / 2}, \texttt{vertex.color = "skyblue"}, \texttt{edge.width = 0.5}) para resaltar visualmente los nodos más conectados (\textit{hubs}).
 	\end{enumerate}
 	
-	\subsection{\textbf{Compartimento celular}}
-	En esta etapa se incorporó explícitamente la totalidad de los 40 vértices mapeados al construir el grafo mediante \texttt{igraph} \cite{csardi2006igraph}. De este modo, se conservó el gen sin interacciones por encima del umbral (\textit{MYH7}) y se evaluó el conjunto completo de proteínas asociadas al fenotipo.
-	
-	Con el propósito de determinar de manera objetiva qué proteínas de la red ejercen su función dentro de la mitocondria, se consultó la base de datos de anotación del genoma humano \texttt{org.Hs.eg.db} \cite{carlson2023orghs} a través de la interfaz \texttt{AnnotationDbi} \cite{pages2024annotationdbi}. Se empleó como criterio único y estandarizado el identificador \texttt{GO:0005739} (\textit{mitochondrion}) perteneciente a la rama de Componente Celular (\textit{Cellular Component}) del \textit{Gene Ontology Consortium} \cite{ashburner2000go, go2023consortium}. Con el fin de evitar la pérdida de proteínas anotadas exclusivamente en subestructuras internas del orgánulo (como la membrana mitocondrial interna, la matriz mitocondrial o los complejos de la cadena respiratoria), se utilizó la jerarquía ontológica completa, la cual propaga automáticamente las anotaciones específicas hacia el término padre del orgánulo.
-	
-	Sobre el subconjunto de genes asignados al compartimento mitocondrial, se consultó su localización cromosómica en \texttt{org.Hs.eg.db} \cite{carlson2023orghs} para diferenciar los genes codificados en el propio genoma mitocondrial (cromosoma MT) de aquellos codificados en los cromosomas nucleares.
-	
-	Finalmente, para evitar el solapamiento en el núcleo conectado de la red y obtener una distribución espacial equilibrada, las coordenadas de los 40 nodos se calcularon mediante el algoritmo dirigido por fuerzas de Kamada-Kawai \cite{kamada1989algorithm}, empleando su implementación en el paquete \texttt{igraph} de R \cite{csardi2006igraph, igraph_layout_kk} con una semilla aleatoria fija para garantizar la reproducibilidad gráfica. Mediante esta representación se diferenciaron por código de color los genes mitocondriales codificados en el ADN mitocondrial (rojo intenso), los genes mitocondriales codificados en el ADN nuclear (coral claro) y los genes localizados fuera del compartimento mitocondrial (azul cian).
+
 	\subsection{\textbf{Detección de comunidades mediante \textit{clustering} de Louvain}}
 	
 	Con el objetivo de analizar la organización modular del interactoma y detectar agrupaciones de proteínas que presenten una mayor densidad de interacciones internas que con el resto de la red, estructuras topológicas que habitualmente reflejan complejos macromoleculares o rutas bioquímicas acopladas, se ejecutó un análisis de detección de comunidades mediante el \textit{script} \texttt{clustering.R}. Como entrada se empleó la tabla de interacciones previamente filtrada (\texttt{results/data/string\_network.txt}), a partir de la cual se reconstruyó el grafo no dirigido \texttt{g} (compuesto por 39 nodos conectados y 516 aristas, excluyendo los genes sin interacciones en STRING) mediante la función \texttt{graph\_from\_data\_frame(..., directed = FALSE)} del paquete \texttt{igraph}.
 	
 	\vspace{3mm}
 	
-	Para particionar la red se utilizó el algoritmo heurístico de Louvain implementado en la función \texttt{cluster\_louvain()} de \texttt{igraph} \cite{blondel2008fast}. Este método opera en dos fases iterativas que maximizan la métrica de modularidad ($Q$): en primer lugar, asigna cada nodo a una comunidad individual y evalúa de forma local la ganancia de modularidad al reubicar cada vértice en las comunidades de sus nodos vecinos hasta alcanzar un máximo local; posteriormente, colapsa cada comunidad detectada en un supernodo ponderado y repite el proceso de agregación jerárquica hasta que no se producen incrementos adicionales en $Q$. Debido a que el orden secuencial en el que se evalúan los nodos introduce un componente estocástico en la partición final, se fijó explícitamente una semilla aleatoria (\texttt{set.seed(123)}) antes de invocar el algoritmo, asegurando así la completa reproducibilidad computacional del resultado.
+	Para particionar la red se utilizó el algoritmo heurístico de Louvain implementado en la función \texttt{cluster\_louvain()} de \texttt{igraph} \cite{Blondel2008,Csardi2006}. Este método opera en dos fases iterativas que maximizan la métrica de modularidad ($Q$): en primer lugar, asigna cada nodo a una comunidad individual y evalúa de forma local la ganancia de modularidad al reubicar cada vértice en las comunidades de sus nodos vecinos hasta alcanzar un máximo local; posteriormente, colapsa cada comunidad detectada en un supernodo ponderado y repite el proceso de agregación jerárquica hasta que no se producen incrementos adicionales en $Q$. Debido a que el orden secuencial en el que se evalúan los nodos introduce un componente estocástico en la partición final, se fijó explícitamente una semilla aleatoria (\texttt{set.seed(123)}) antes de invocar el algoritmo, asegurando así la completa reproducibilidad computacional del resultado.
 	
 	\vspace{3mm}
 	
@@ -225,7 +221,7 @@
 	
 	\subsection{\textbf{Análisis de enriquecimiento funcional (ORA), contraste de universos y refinamiento multiontología}}
 	
-	Para determinar los procesos biológicos, funciones moleculares y localizaciones subcelulares sobrerrepresentadas en el conjunto de genes asociados al fenotipo \texttt{HP:0008316}, se llevó a cabo un análisis de sobrerrepresentación estadística (\textit{Over-Representation Analysis}, ORA) mediante el \textit{script} \texttt{functional\_enrichment.R}, empleando los paquetes \texttt{clusterProfiler} \cite{yu2012clusterprofiler}, \texttt{org.Hs.eg.db} y \texttt{enrichplot} de Bioconductor. Este método evalúa, mediante un contraste hipergeométrico (equivalente al test exacto de Fisher de una cola), si la proporción de genes anotados bajo un determinado término de \textit{Gene Ontology} (GO) en la lista de estudio supera significativamente la esperada por azar respecto a un conjunto de genes de referencia o fondo (\textit{universe}). En todos los contrastes se utilizó la nomenclatura oficial de símbolos génicos (\texttt{keyType = "SYMBOL"}), aplicando la corrección por múltiples comparaciones de Benjamini-Hochberg (\texttt{pAdjustMethod = "BH"}) con umbrales de significación de \texttt{pvalueCutoff = 0.05} y \texttt{qvalueCutoff = 0.2}.
+	Para determinar los procesos biológicos, funciones moleculares y localizaciones subcelulares sobrerrepresentadas en el conjunto de genes asociados al fenotipo \texttt{HP:0008316}, se llevó a cabo un análisis de sobrerrepresentación estadística (\textit{Over-Representation Analysis}, ORA) mediante el \textit{script} \texttt{functional\_enrichment.R}, empleando los paquetes \texttt{clusterProfiler} \cite{Wu2021}, \texttt{org.Hs.eg.db} y \texttt{enrichplot} de Bioconductor. Este método evalúa, mediante un contraste hipergeométrico (equivalente al test exacto de Fisher de una cola), si la proporción de genes anotados bajo un determinado término de \textit{Gene Ontology} (GO) en la lista de estudio supera significativamente la esperada por azar respecto a un conjunto de genes de referencia o fondo (\textit{universe}). En todos los contrastes se utilizó la nomenclatura oficial de símbolos génicos (\texttt{keyType = "SYMBOL"}), aplicando la corrección por múltiples comparaciones de Benjamini-Hochberg (\texttt{pAdjustMethod = "BH"}) con umbrales de significación de \texttt{pvalueCutoff = 0.05} y \texttt{qvalueCutoff = 0.2}.
 	
 	\vspace{3mm}
 	
@@ -246,6 +242,19 @@
 		
 		\item \textbf{Refinamiento semántico y análisis multiontología (GO-BP, GO-MF y GO-CC):} Con el propósito de eliminar la redundancia jerárquica propia de la estructura en grafo acíclico dirigido de GO, se aplicó la función \texttt{simplify()} de \texttt{clusterProfiler} (umbral de similitud semántica \texttt{cutoff = 0.7}, seleccionando el término representante de menor \texttt{p.adjust}) sobre los resultados de GO-BP obtenidos con universo HPO. Asimismo, manteniendo dicho universo HPO y los mismos parámetros de filtrado y simplificación semántica, se extendió el análisis ORA a las ontologías de Función Molecular (\texttt{ont = "MF"}) y Componente Celular (\texttt{ont = "CC"}). Las tablas simplificadas se exportaron en formato CSV (\texttt{GO\_enrichment\_hpo\_simplified.csv}, \texttt{GO\_MF\_enrichment\_hpo.csv} y \texttt{GO\_CC\_enrichment\_hpo.csv}) y las visualizaciones integradas se compilaron en \texttt{results/GO\_Enrichment\_Refined.pdf}.
 	\end{enumerate}
+	
+		\subsection{\textbf{Compartimento celular}}
+	En esta etapa se incorporó explícitamente la totalidad de los 40 vértices mapeados al construir el grafo mediante \texttt{igraph} \cite{csardi2006igraph}. De este modo, se conservó el gen sin interacciones por encima del umbral (\textit{MYH7}) y se evaluó el conjunto completo de proteínas asociadas al fenotipo.
+	
+	\vspace{3mm}
+	Con el propósito de determinar de manera objetiva qué proteínas de la red ejercen su función dentro de la mitocondria, se consultó la base de datos de anotación del genoma humano \texttt{org.Hs.eg.db} \cite{carlson2023orghs} a través de la interfaz \texttt{AnnotationDbi} \cite{pages2024annotationdbi}. Se empleó como criterio único y estandarizado el identificador \texttt{GO:0005739} (\textit{mitochondrion}) perteneciente a la rama de Componente Celular (\textit{Cellular Component}) del \textit{Gene Ontology Consortium} \cite{ashburner2000go, go2023consortium}. Con el fin de evitar la pérdida de proteínas anotadas exclusivamente en subestructuras internas del orgánulo (como la membrana mitocondrial interna, la matriz mitocondrial o los complejos de la cadena respiratoria), se utilizó la jerarquía ontológica completa, la cual propaga automáticamente las anotaciones específicas hacia el término padre del orgánulo.
+	
+	\vspace{3mm}
+	
+	Sobre el subconjunto de genes asignados al compartimento mitocondrial, se consultó su localización cromosómica en \texttt{org.Hs.eg.db} \cite{carlson2023orghs} para diferenciar los genes codificados en el propio genoma mitocondrial (cromosoma MT) de aquellos codificados en los cromosomas nucleares.
+	
+	\vspace{3mm}
+	Finalmente, para evitar el solapamiento en el núcleo conectado de la red y obtener una distribución espacial equilibrada, las coordenadas de los 40 nodos se calcularon mediante el algoritmo dirigido por fuerzas de Kamada-Kawai \cite{kamada1989algorithm}, empleando su implementación en el paquete \texttt{igraph} de R \cite{csardi2006igraph, igraph_layout_kk} con una semilla aleatoria fija para garantizar la reproducibilidad gráfica. Mediante esta representación se diferenciaron por código de color los genes mitocondriales codificados en el ADN mitocondrial (rojo intenso), los genes mitocondriales codificados en el ADN nuclear (coral claro) y los genes localizados fuera del compartimento mitocondrial (azul cian).
 	
 	\section{Resultados}	
 	
@@ -295,6 +304,8 @@
 		\label{fig:modularidad_aleatoria}
 	\end{figure}
 	
+	\FloatBarrier
+	
 	En cuanto a las visualizaciones de la red (Figura~\ref{fig:red_basica}), se observa una única componente conexa formada por un núcleo central densamente interconectado y un reducido número de nodos periféricos con pocas conexiones, destacando el nodo superior izquierdo \texttt{NDUFAF8}, conectado por una única arista al núcleo, así como los nodos periféricos \texttt{AFG3L2}, \texttt{NUBPL}, \texttt{SDHA}, \texttt{MT-ATP6} y \texttt{TMEM126B}.
 	
 	\begin{figure}[htbp]
@@ -304,6 +315,8 @@
 		\label{fig:red_basica}
 	\end{figure}
 	
+	\FloatBarrier
+	
 	Para inspeccionar con mayor limpieza la estructura de conexiones sin que las etiquetas de los genes interfieran visualmente, se generó la representación sin etiquetas (Figura~\ref{fig:red_sin_etiquetas}), donde se aprecia con claridad el contraste entre la alta densidad del núcleo central y los enlaces más aislados hacia la periferia.
 
 	\begin{figure}[htbp]
@@ -312,6 +325,8 @@
 		\caption{Representación topológica de la red sin etiquetas para apreciar la estructura de conexiones.}
 		\label{fig:red_sin_etiquetas}
 	\end{figure}
+	
+	\FloatBarrier
 	
 	Por último, en la representación escalada por grado (Figura~\ref{fig:red_hubs}), la mayoría de los nodos del núcleo central muestran tamaños grandes y homogéneos entre sí, frente al tamaño reducido de los nodos periféricos.
 
@@ -324,24 +339,6 @@
 	
 	\FloatBarrier
 	
-	\subsection{\textbf{Compartimento celular}}
-	Con el objetivo de caracterizar la localización subcelular y la procedencia genómica de las 40 proteínas mapeadas en la red del fenotipo \texttt{HP:0008316}, se consultaron las anotaciones de Componente Celular (\texttt{GO:0005739}) y la ubicación cromosómica en la base de datos de anotación humana. Del total de 40 nodos analizados, 39 genes (97,5\,\%) pertenecieron al compartimento mitocondrial, mientras que únicamente 1 gen (2,5\,\%; \textit{MYH7}) se localizó fuera de dicho orgánulo.
-	
-	\vspace{3mm}
-	
-	Al desglosar los 39 genes mitocondriales según su localización cromosómica, se observó que 10 genes (25,6\,\% del grupo mitocondrial; 25,0\,\% del total de la red) se encuentran codificados en el ADN mitocondrial (\textit{MT-ATP6}, \textit{MT-CO1}, \textit{MT-CO2}, \textit{MT-CO3}, \textit{MT-ND1}, \textit{MT-ND2}, \textit{MT-ND3}, \textit{MT-ND4}, \textit{MT-ND5} y \textit{MT-ND6}), mientras que 29 genes (74,4\,\% del grupo mitocondrial; 72,5\,\% del total) están codificados en el ADN nuclear (incluyendo \textit{SDHA}, subunidades estructurales de las familias \textit{NDUFA-}, \textit{NDUFB-}, \textit{NDUFS-} y \textit{NDUFV-}, así como factores como \textit{NDUFAF1} a \textit{NDUFAF8}, \textit{TIMMDC1}, \textit{TMEM126B}, \textit{FOXRED1}, \textit{NUBPL} y \textit{AFG3L2}).
-	
-	\vspace{3mm}
-	
-	La Figura~\ref{fig:compartimento_celular} muestra la proyección espacial y la clasificación subcelular y genómica de los 40 nodos de la red. En la disposición obtenida mediante el algoritmo de Kamada-Kawai, los 39 nodos mitocondriales conforman un único componente conectado de alta densidad en la mitad izquierda del gráfico, mientras que el nodo azul cian correspondiente a \textit{MYH7} (grado 0) aparece completamente aislado en el sector derecho. Dentro del componente conectado, los 10 nodos en rojo intenso codificados en el ADN mitocondrial se concentran en la zona superior —con \textit{MT-ATP6} en el extremo apical y las subunidades \textit{MT-CO} y \textit{MT-ND} inmediatamente por debajo—, estrechamente interconectados con los 29 nodos en color coral de origen nuclear que ocupan la región central, lateral e inferior de la red.
-	
-	\begin{figure}[h!]
-		\centering
-		\includegraphics[width=0.92\textwidth]{../results/Network_Mitochondrial_Compartment.pdf}
-		\caption{\textbf{Clasificación de la red de interacción proteína-proteína asociada a HP:0008316 por compartimento subcelular (GO:0005739) y origen genómico.} Red obtenida en STRING v12.5 (\textit{combined score} $\ge 800$) y representada mediante el algoritmo de Kamada-Kawai ($n = 40$ nodos y 516 aristas). Los nodos en rojo intenso indican proteínas mitocondriales codificadas en el ADN mitocondrial ($n = 10$); los nodos en color coral corresponden a proteínas mitocondriales codificadas en el ADN nuclear ($n = 29$); y el nodo en azul cian representa proteínas situadas fuera del compartimento mitocondrial ($n = 1$, \textit{MYH7}).}
-		\label{fig:compartimento_celular}
-	\end{figure}
-	\FloatBarrier
 	\subsection{\textbf{Estructura comunitaria de la red de interacción}}
 	
 	El particionamiento de la red PPI asociada al fenotipo \texttt{HP:0008316} mediante el algoritmo de Louvain dividió los 39 nodos conectados en 2 comunidades principales de tamaño equilibrado, tal como se detalla en la Tabla~\ref{tab:louvain_clusters} y se ilustra en la Figura~\ref{fig:louvain_clustering}:
@@ -360,7 +357,17 @@
 	
 	Desde el punto de vista topológico y visual (Figura~\ref{fig:louvain_clustering}), las dos comunidades detectadas no constituyen módulos aislados, sino que exhiben un fuerte solapamiento espacial en el núcleo central del grafo. Mientras que las conexiones intra-clúster (aristas negras) mantienen cohesionado cada grupo, se observa una elevada densidad de enlaces inter-clúster (aristas rojas) que conectan directamente los nodos centrales de ambas comunidades, en concordancia con la baja modularidad global previamente cuantificada ($Q = 0,0571$). Por su parte, en la periferia del diseño destacan nodos con menor conectividad interna dentro de su propia comunidad, como \texttt{NDUFAF8} y \texttt{TMEM126B} en los extremos superior e inferior del Clúster 1, o \texttt{MT-ATP6} en el margen derecho del Clúster 2.
 	
-	\begin{table}[htbp]
+	\vspace{1em}
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.55\textwidth]{../results/Clustering_Louvain.pdf}
+		\caption{Particionamiento de la red PPI asociada a \texttt{HP:0008316} en dos comunidades estructurales mediante el algoritmo de Louvain. Los nodos naranjas (área sombreada roja) corresponden al Clúster 1 ($n = 18$) y los nodos azules (área sombreada cian) al Clúster 2 ($n = 21$). Las aristas negras representan interacciones intra-clúster y las aristas rojas enlaces inter-clúster.}
+		\label{fig:louvain_clustering}
+	\end{figure}
+	
+	\FloatBarrier
+	
+	\begin{table}[H]
 		\centering
 		\caption{Distribución de los genes conectados de la red PPI asociada a \texttt{HP:0008316} en comunidades estructurales mediante el algoritmo de Louvain (\texttt{set.seed(123)}).}
 		\label{tab:louvain_clusters}
@@ -377,13 +384,6 @@
 			\end{tabular}%
 		}
 	\end{table}
-	
-	\begin{figure}[htbp]
-		\centering
-		\includegraphics[width=0.75\textwidth]{../results/Clustering_Louvain.pdf}
-		\caption{Particionamiento de la red PPI asociada a \texttt{HP:0008316} en dos comunidades estructurales mediante el algoritmo de Louvain. Los nodos naranjas (área sombreada roja) corresponden al Clúster 1 ($n = 18$) y los nodos azules (área sombreada cian) al Clúster 2 ($n = 21$). Las aristas negras representan interacciones intra-clúster y las aristas rojas enlaces inter-clúster.}
-		\label{fig:louvain_clustering}
-	\end{figure}
 	
 	\subsection{\textbf{Análisis de enriquecimiento funcional (ORA)}}
 	
@@ -601,6 +601,25 @@
 	
 	\vspace{1em}
 	
+	\subsection{\textbf{Compartimento celular}}
+	Con el objetivo de caracterizar la localización subcelular y la procedencia genómica de las 40 proteínas mapeadas en la red del fenotipo \texttt{HP:0008316}, se consultaron las anotaciones de Componente Celular (\texttt{GO:0005739}) y la ubicación cromosómica en la base de datos de anotación humana. Del total de 40 nodos analizados, 39 genes (97,5\,\%) pertenecieron al compartimento mitocondrial, mientras que únicamente 1 gen (2,5\,\%; \textit{MYH7}) se localizó fuera de dicho orgánulo.
+	
+	\vspace{3mm}
+	
+	Al desglosar los 39 genes mitocondriales según su localización cromosómica, se observó que 10 genes (25,6\,\% del grupo mitocondrial; 25,0\,\% del total de la red) se encuentran codificados en el ADN mitocondrial (\textit{MT-ATP6}, \textit{MT-CO1}, \textit{MT-CO2}, \textit{MT-CO3}, \textit{MT-ND1}, \textit{MT-ND2}, \textit{MT-ND3}, \textit{MT-ND4}, \textit{MT-ND5} y \textit{MT-ND6}), mientras que 29 genes (74,4\,\% del grupo mitocondrial; 72,5\,\% del total) están codificados en el ADN nuclear (incluyendo \textit{SDHA}, subunidades estructurales de las familias \textit{NDUFA-}, \textit{NDUFB-}, \textit{NDUFS-} y \textit{NDUFV-}, así como factores como \textit{NDUFAF1} a \textit{NDUFAF8}, \textit{TIMMDC1}, \textit{TMEM126B}, \textit{FOXRED1}, \textit{NUBPL} y \textit{AFG3L2}).
+	
+	\vspace{3mm}
+	
+	La Figura~\ref{fig:compartimento_celular} muestra la proyección espacial y la clasificación subcelular y genómica de los 40 nodos de la red. En la disposición obtenida mediante el algoritmo de Kamada-Kawai, los 39 nodos mitocondriales conforman un único componente conectado de alta densidad en la mitad izquierda del gráfico, mientras que el nodo azul cian correspondiente a \textit{MYH7} (grado 0) aparece completamente aislado en el sector derecho. Dentro del componente conectado, los 10 nodos en rojo intenso codificados en el ADN mitocondrial se concentran en la zona superior —con \textit{MT-ATP6} en el extremo apical y las subunidades \textit{MT-CO} y \textit{MT-ND} inmediatamente por debajo—, estrechamente interconectados con los 29 nodos en color coral de origen nuclear que ocupan la región central, lateral e inferior de la red.
+	
+	\begin{figure}[h!]
+		\centering
+		\includegraphics[width=0.92\textwidth]{../results/Network_Mitochondrial_Compartment.pdf}
+		\caption{\textbf{Clasificación de la red de interacción proteína-proteína asociada a HP:0008316 por compartimento subcelular (GO:0005739) y origen genómico.} Red obtenida en STRING v12.5 (\textit{combined score} $\ge 800$) y representada mediante el algoritmo de Kamada-Kawai ($n = 40$ nodos y 516 aristas). Los nodos en rojo intenso indican proteínas mitocondriales codificadas en el ADN mitocondrial ($n = 10$); los nodos en color coral corresponden a proteínas mitocondriales codificadas en el ADN nuclear ($n = 29$); y el nodo en azul cian representa proteínas situadas fuera del compartimento mitocondrial ($n = 1$, \textit{MYH7}).}
+		\label{fig:compartimento_celular}
+	\end{figure}
+	\FloatBarrier
+	
 	\section{Discusión}
 	
 	\subsection{\textbf{Obtención de la red de interacción con string}}
@@ -617,9 +636,7 @@
 	\vspace{3mm}
 	
 	Esta misma arquitectura explica que la modularidad global detectada mediante Louvain sea baja (\texttt{0.0564}) y no supere a la esperada por azar en redes \texttt{sample\_gnm} equivalentes (\textit{p}-valor empírico = \texttt{0.63}; media aleatoria = \texttt{0.0590}) (\cite{Blondel2008}; \cite{Erds2022}). Al existir un núcleo central tan densamente conectado y una asortatividad próxima a cero (\texttt{0.0203}), la red no se fragmenta en comunidades claramente separadas, sino que funciona prácticamente como un único módulo principal con algunos nodos periféricos. Además, en la Figura~\ref{fig:red_hubs} se aprecia que no existe un único \textit{hub} aislado que domine toda la red, sino un amplio grupo de nodos centrales con conectividad elevada y similar entre sí.
-	
-	\subsection{\textbf{Compartimento celular}}
-	La clasificación por compartimento subcelular y origen cromosómico demuestra por qué la identificación de proteínas mitocondriales no puede restringirse a buscar el prefijo estándar \textit{MT-} en la nomenclatura génica. De acuerdo con la teoría endosimbiótica, a lo largo de la evolución eucariota la mitocondria transfirió la inmensa mayoría de sus genes al núcleo celular y conserva hoy en humanos un genoma circular propio de apenas 37 genes (de los cuales solo 13 codifican subunidades proteicas de la fosforilación oxidativa). En consecuencia, cerca del 99\,\% del proteoma mitocondrial —más de 1.100 proteínas, incluidas las 29 proteínas nucleares identificadas en nuestra red— se codifica en el ADN nuclear, se sintetiza en ribosomas citoplasmáticos y se importa al interior del orgánulo mediante complejos translocadores de membrana (sistemas TOM/TIM). El empleo de la ontología jerárquica completa bajo el término estándar \texttt{GO:0005739} \cite{go2023consortium} permite integrar ambos orígenes genómicos bajo un criterio funcional unificado.
+
 	
 	\subsection{\textbf{Segregación genómica y organización modular de la cadena respiratoria}}
 	
@@ -633,13 +650,10 @@
 	
 	Desde una perspectiva metodológica, el contraste entre el fondo genómico completo ($N = 18\,196$) y el universo restringido a genes con anotación fenotípica en la HPO ($N = 5\,124$) constituye un paso crítico para garantizar la especificidad biológica de los resultados. Cuando se emplea todo el genoma como referencia, los análisis ORA sobre listas de genes asociados a enfermedades monogénicas suelen inflar la significación de rutas genéricas por un efecto de sesgo de verificación (\textit{ascertainment bias}), dado que los genes patológicos están mucho mejor caracterizados funcionalmente que el resto del proteoma.
 	
-<<<<<<< HEAD
-	La reducción del $56,5\,\%$ en el número de términos GO-BP significativos al aplicar el universo HPO (pasando de $124$ a $54$ procesos) demuestra que este filtrado depura eficazmente las categorías periféricas o redundantes, conservando únicamente aquellas rutas que distinguen específicamente al fenotipo \texttt{HP:0008316} frente a cualquier otra patología humana. El hecho de que los procesos centrales de fosforilación oxidativa y ensamblaje del Complejo I mantengan valores ajustados inferiores a $10^{-42}$ bajo este universo estricto valida que el colapso bioenergético constituye la firma molecular genuina de las anomalías mitocondriales musculares, y no un falso positivo del sesgo de anotación clínica.
-=======
 	\vspace{3mm}
 	
-	La reducción del $56,5\,\%$ en el número de términos GO-BP significativos al aplicar el universo HPO (pasando de $124$ a $54$ procesos) demuestra que este filtrado depura eficazmente las categorías periféricas o redundantes, conservando únicamente aquellas rutas que distinguen específicamente al fenotipo \texttt{HP:0008316} frente a cualquier otra patología humana. El hecho de que los procesos centrales de fosforilación oxidativa y ensamblaje del Complejo I mantengan valores ajustados inferiores a $10^{-42}$ bajo este universo estricto valida que el colapso bioenergético constituye la firma molecular genuina de las anomalías mitocondriales musculares, y no un artefacto derivado del sesgo de anotación clínica.
->>>>>>> 9562afb78ce3306eee78d699296324d98c70ac32
+	La reducción del $56,5\,\%$ en el número de términos GO-BP significativos al aplicar el universo HPO demuestra que este filtrado depura eficazmente las categorías periféricas o redundantes, conservando únicamente aquellas rutas que distinguen específicamente al fenotipo \texttt{HP:0008316} frente a cualquier otra patología humana. El hecho de que los procesos centrales de fosforilación oxidativa y ensamblaje del Complejo I mantengan valores ajustados inferiores a $10^{-42}$ bajo este universo estricto valida que el colapso bioenergético constituye la firma molecular genuina de las anomalías mitocondriales musculares, y no un falso positivo del sesgo de anotación clínica.
+	
 	
 	\subsection{\textbf{Especialización funcional de las comunidades y convergencia multiontología}}
 	
@@ -649,11 +663,25 @@
 	
 	Asimismo, la integración multiontología tras la poda de similitud semántica (\texttt{cutoff = 0,7}) establece una coherencia directa entre el proceso biológico (GO-BP), el mecanismo bioquímico (GO-MF) y la localización subcelular (GO-CC). En concreto, el enriquecimiento en actividades de NADH deshidrogenasa, transferencia electrónica y unión a clústeres hierro-azufre (\texttt{GO:0008137}, \texttt{GO:0051536}) se circunscribe casi en su totalidad a los complejos oxidorreductasas anclados en la membrana mitocondrial interna (\texttt{GO:0005743}, $37/40$ genes). Esta localización explica el impacto morfológico directo sobre la arquitectura de las crestas mitocondriales: al actuar los supercomplejos de la cadena respiratoria y la ATP sintasa como determinantes estructurales de la curvatura de la membrana interna, la deficiencia de cualquiera de sus subunidades induce las deformaciones ultraestructurales que definen el término \texttt{HP:0008316}.
 	
+	\subsection{\textbf{Compartimento celular}}
+	La clasificación por compartimento subcelular y origen cromosómico demuestra por qué la identificación de proteínas mitocondriales no puede restringirse a buscar el prefijo estándar \textit{MT-} en la nomenclatura génica. De acuerdo con la teoría endosimbiótica, a lo largo de la evolución eucariota la mitocondria transfirió la inmensa mayoría de sus genes al núcleo celular y conserva hoy en humanos un genoma circular propio de apenas 37 genes (de los cuales solo 13 codifican subunidades proteicas de la fosforilación oxidativa). En consecuencia, cerca del 99\,\% del proteoma mitocondrial, más de 1.100 proteínas incluidas las 29 proteínas nucleares identificadas en nuestra red, se codifica en el ADN nuclear, se sintetiza en ribosomas citoplasmáticos y se importa al interior del orgánulo mediante complejos translocadores de membrana (sistemas TOM/TIM). El empleo de la ontología jerárquica completa bajo el término estándar \texttt{GO:0005739} \cite{go2023consortium} permite integrar ambos orígenes genómicos bajo un criterio funcional unificado.
+	
 	\subsection{\textbf{Limitaciones del estudio}}
 	
-	Finalmente, deben considerarse ciertas limitaciones inherentes a la aproximación bioinformática empleada. En primer lugar, las bases de datos de interacción proteína-proteína como STRING presentan un sesgo histórico hacia complejos multiproteicos extensamente estudiados como el Complejo I mitocondrial, lo que puede subrepresentar proteínas periféricas implicadas en la dinámica mitocondrial (fisión, fusión o mitofagia) cuya asociación con el fenotipo muscular esté menos documentada. En segundo lugar, el interactoma reconstruido constituye una representación estática e independiente del contexto tisular; aunque los genes analizados se seleccionaron por su expresión fenotípica en tejido muscular, el grafo no incorpora niveles de expresión diferencial específicos de fibras musculares oxidativas frente a glucolíticas ni variaciones postraduccionales. Futuros estudios que integren datos transcriptómicos de tejido muscular humano (como GTEx) sobre esta red modular permitirían ponderar las interacciones según su abundancia fisiológica real en el miocito.
 	
+	Finalmente, deben considerarse varias limitaciones metodológicas inherentes al flujo bioinformático integrado en este trabajo:
 	
-	\section*{Referencias}
+	\vspace{3mm}
+	
+	\begin{itemize}
+		\item \textbf{Restricciones del modelo proteico y del umbral de confianza en STRING:} Al fundamentarse exclusivamente en interacciones físicas y funcionales entre proteínas, el análisis excluye automáticamente los 9 genes de ARN de transferencia mitocondrial (\texttt{MT-TF}, \texttt{MT-TH}, \texttt{MT-TL1}, \texttt{MT-TQ}, \texttt{MT-TS1}, \texttt{MT-TS2}, \texttt{MT-TW}, \texttt{MT-TL2} y \texttt{MT-TN}) asociados a \texttt{HP:0008316}, pese a su papel crítico en la traducción intramitocondrial. Asimismo, el filtrado estricto (\textit{combined score} $\ge 800$) elimina asociaciones secundarias o reguladoras de menor evidencia y deja completamente aislado al gen sarcomérico \texttt{MYH7}, además de reflejar el sesgo histórico de la literatura hacia complejos extensamente caracterizados como el Complejo~I frente a proteínas de dinámica mitocondrial.
 		
+		\item \textbf{Alta cohesión topológica y resolución del particionamiento modular:} Debido a que casi la totalidad de los nodos conectados ($39/40$) pertenecen a una maquinaria bioenergética estrechamente acoplada, el grafo presenta una densidad muy elevada ($0{,}70$) y una modularidad global baja ($Q = 0{,}0564$) que no difiere estadísticamente de redes aleatorias Erd\H{o}s--R\'enyi equivalentes ($p = 0{,}63$). En consecuencia, la partición en dos comunidades obtenida mediante el algoritmo heurístico de Louvain no debe interpretarse como módulos topológicamente aislados, sino como subgrupos funcionales fuertemente interconectados en el núcleo de la red.
+		
+		\item \textbf{Carácter estático y ausencia de ponderación cuantitativa:} Tanto la topología de la red como el análisis de sobrerrepresentación funcional (ORA) operan sobre listas binarias de presencia o ausencia génica, sin incorporar magnitudes experimentales de expresión diferencial, abundancia proteica ni efectos de variantes patogénicas específicas. Además, el interactoma reconstruido carece de resolución específica por tipo de fibra muscular esquelética (oxidativa frente a glucolítica). Futuros estudios que integren perfiles transcriptómicos de tejido muscular humano (como GTEx) y redes reguladoras de ARN no codificante permitirían ponderar las interacciones según su relevancia fisiológica real en el miocito.
+	\end{itemize}
+	
+	\bibliographystyle{bmc-mathphys} % Style BST file (bmc-mathphys, vancouver, spbasic).
+	\bibliography{bibliography/references}      % Bibliography file (usually '*.bib' )
+	
 \end{document}
